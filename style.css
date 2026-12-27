@@ -182,3 +182,272 @@ button.primary {
         min-height: 65px;
     }
 }
+
+/* Bouton pour ajouter une commande */
+
+.add-order {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #e8dfd3;
+    border-radius: 0;
+
+    background: transparent;
+    color: #76533c;
+
+    font-weight: 600;
+    text-align: left;
+
+    padding: 15px;
+}
+
+.add-order:hover {
+    background: #f5f0e8;
+}
+
+.add-order:focus-visible {
+    outline: 3px solid #a66c38;
+    outline-offset: -3px;
+}
+
+/* Masquer une interface */
+.cache {
+    display: none !important;
+}
+
+/* Interface de caisse */
+.caisse {
+    min-height: 100vh;
+    padding: 20px;
+    background: #f5f0e8;
+    color: #302a25;
+}
+
+/* En-tête de la caisse */
+.caisse-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+/* Organisation principale */
+.caisse-contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+}
+
+.caisse-selection,
+.caisse-recapitulatif {
+    min-width: 0;
+    background: #fffdf9;
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid #e4d9ca;
+}
+
+/* Catégories */
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.categories button {
+    background: #f1e6d8;
+    color: #674326;
+}
+
+/* Grille des produits */
+.produits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.produits button {
+    min-height: 85px;
+    background: white;
+    border: 1px solid #d6c9b9;
+    font-weight: 600;
+}
+
+/* Clavier numérique */
+.clavier {
+    max-width: 320px;
+}
+
+.clavier-titre {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.clavier-touches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.clavier-touches button {
+    min-height: 65px;
+    font-size: 1.4rem;
+}
+
+/* Récapitulatif */
+.caisse-recapitulatif {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recap-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8dfd3;
+}
+
+#enregistrer-commande {
+    margin-top: auto;
+    width: 100%;
+}
+
+/* Détails des commandes dans le carnet */
+.commande-details {
+    color: #302a25;
+    padding: 12px 0;
+    line-height: 1.6;
+}
+
+/* Adaptation aux petits écrans */
+@media (max-width: 700px) {
+
+    .caisse {
+        padding: 12px;
+    }
+
+    .caisse-contenu {
+        grid-template-columns: 1fr;
+    }
+
+    .caisse-selection,
+    .caisse-recapitulatif {
+        padding: 15px;
+    }
+
+    .produits {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .clavier {
+        max-width: none;
+    }
+}
+
+.client-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.client-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    gap: 4px;
+}
+
+.client-form input,
+.client-form textarea {
+    padding: 6px 8px;
+    font: inherit;
+}
+
+.commande-entete {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.commande-heure {
+    color: #c0392b;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.commande-tel {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.commande-commentaire {
+    font-style: italic;
+    color: #555;
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+.input-erreur {
+    border-color: #c0392b;
+    outline: 2px solid rgba(192, 57, 43, 0.25);
+}
+
+.champ-erreur {
+    color: #c0392b;
+    font-size: 0.8rem;
+    min-height: 1em;
+}
+
+.recap-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.commande-entete {
+    display: flex;
+    align-items: baseline;
+    gap: 16px; /* plus d'espace entre l'heure et le nom */
+    margin-bottom: 4px;
+}
+
+.btn-annuler {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    background: transparent;
+    border: 1px solid #704a32;
+    border-radius: 12px;
+    color: #704a32;
+    cursor: pointer;
+    min-height: auto;
+}
+
+.btn-annuler:hover {
+    background: #f1e6d8;
+    color: #c0392b;
+    border-color: #c0392b;
+}
+
+.heure-selects {
+    display: flex;
+    gap: 8px;
+}
+
+.heure-selects select {
+    padding: 6px 8px;
+    font: inherit;
+    background: white;
+    border: 1px solid #d6c9b9;
+    border-radius: 8px;
+}

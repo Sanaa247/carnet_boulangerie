@@ -49,8 +49,6 @@
             <div class="sheethead">
 
                 <div>
-                    <div class="sub" id="month"></div>
-
                     <h1 id="date"></h1>
                 </div>
 
@@ -67,6 +65,111 @@
         </div>
 
     </main>
+
+    <section id="caisse" class="caisse cache" aria-label="Nouvelle commande">
+
+        <header class="caisse-header">
+            <h1>Nouvelle commande</h1>
+            <button id="fermer-caisse" type="button">Retour au carnet</button>
+        </header>
+
+        <div class="caisse-contenu">
+
+            <div class="caisse-selection">
+
+                <nav id="categories" class="categories" aria-label="Catégories de produits"></nav>
+
+                <div id="produits" class="produits"></div>
+
+                <div class="clavier">
+                    <div class="clavier-titre">Quantité : <span id="quantite">1</span></div>
+                    <div class="clavier-touches">
+                        <button type="button" data-chiffre="1">1</button>
+                        <button type="button" data-chiffre="2">2</button>
+                        <button type="button" data-chiffre="3">3</button>
+                        <button type="button" data-chiffre="4">4</button>
+                        <button type="button" data-chiffre="5">5</button>
+                        <button type="button" data-chiffre="6">6</button>
+                        <button type="button" data-chiffre="7">7</button>
+                        <button type="button" data-chiffre="8">8</button>
+                        <button type="button" data-chiffre="9">9</button>
+                        <button type="button" id="effacer-quantite">C</button>
+                        <button type="button" data-chiffre="0">0</button>
+                        <button type="button" id="corriger-quantite">⌫</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <aside class="caisse-recapitulatif">
+
+                <div class="client-form">
+                    <label>
+                        Nom du client
+                        <input id="client-nom" type="text" required>
+                        <small id="client-nom-erreur" class="champ-erreur" aria-live="polite"></small>
+                    </label>
+
+                    <label>
+                        Téléphone (optionnel)
+                        <input id="client-tel" type="tel" inputmode=""numeric>
+                    </label>
+
+                    <label>
+                        Heure d'arrivée (optionnel)
+                        <div class="heure-selects">
+                            <select id="client-heure-h" aria-label="Heure">
+                                <option value="">-- h</option>
+                                <option value="04">04 h</option>
+                                <option value="05">05 h</option>
+                                <option value="06">06 h</option>
+                                <option value="07">07 h</option>
+                                <option value="08">08 h</option>
+                                <option value="09">09 h</option>
+                                <option value="10">10 h</option>
+                                <option value="11">11 h</option>
+                                <option value="12">12 h</option>
+                                <option value="13">13 h</option>
+                                <option value="14">14 h</option>
+                                <option value="15">15 h</option>
+                                <option value="16">16 h</option>
+                                <option value="17">17 h</option>
+                                <option value="18">18 h</option>
+                                <option value="19">19 h</option>
+                            </select>
+
+                            <select id="client-heure-m" aria-label="Minutes">
+                                <option value="00">00</option>
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                    </label>
+
+
+                    <label>
+                        Commentaire (optionnel)
+                        <textarea id="client-commentaire" rows="2"></textarea>
+                    </label>
+                </div>
+
+                <h2>Récapitulatif</h2>
+
+                <div id="recapitulatif"></div>
+
+                <button id="enregistrer-commande" class="primary" type="button">
+                    Enregistrer la commande
+                </button>
+
+                <button id="annuler-commande" class="btn-annuler" type="button">
+                    Annuler
+                </button>
+            </aside>
+
+        </div>
+
+    </section>
 
     <script type="module" src="js/app.js"></script>
 
