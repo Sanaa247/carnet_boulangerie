@@ -1,0 +1,1 @@
+// couvhe IndexDB (ajout, lecture, archivage, migration)

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Carnet de commandes</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="app">
+
+        <header class="top">
+
+            <div>
+                <div class="brand">
+                    CARNET DE COMMANDES
+                </div>
+
+                <div class="sub">
+                    Pâtisserie Jacquet
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Navigation entre les jours">
+
+                <button id="prev" type="button">
+                    ← Précédent
+                </button>
+
+                <button id="today" type="button">
+                    Aujourd'hui
+                </button>
+
+                <button id="next" class="primary" type="button">
+                    Suivant →
+                </button>
+
+            </nav>
+
+        </header>
+
+        <section class="sheet">
+
+            <div class="sheethead">
+
+                <div>
+                    <div class="sub" id="month"></div>
+
+                    <h1 id="date"></h1>
+                </div>
+
+                <span class="badge" id="status"></span>
+
+            </div>
+
+            <div id="page"></div>
+
+        </section>
+
+        <div class="foot">
+            Rue Sainte-Anne 1, 1400 Nivelles - 067 21 20 80
+        </div>
+
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
