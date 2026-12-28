@@ -13,8 +13,20 @@ const nomErreurEl = document.getElementById("client-nom-erreur");
 const telEl = document.getElementById("client-tel");
 const heureHEl = document.getElementById("client-heure-h");
 const heureMEl = document.getElementById("client-heure-m");
+const champJourHabituelEl = document.getElementById("champ-jour-habituel");
+const jourHabituelEl = document.getElementById("client-jour-habituel");
+const payeEl = document.getElementById("client-paye");
 const commentaireEl = document.getElementById("client-commentaire");
 const annulerBtn = document.getElementById("annuler-commande");
+
+// Éléments de la petite fenêtre de statut
+const modalStatutEl = document.getElementById("modal-statut");
+const modalStatutProduitEl = document.getElementById("modal-statut-produit");
+const modalMisDeCoteEl = document.getElementById("modal-mis-de-cote");
+const modalChezSebEl = document.getElementById("modal-chez-seb");
+const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
+
+let produitEnCoursStatut = null;
 
 // Produits provisoires, à personnaliser plus tard
 const catalogue = {
@@ -49,28 +61,14 @@ const catalogue = {
 let commande = [];
 let quantiteSaisie = "";
 let enregistrerCommande = null;
+let elementRetour = application;
+let modeHabituel = false;
 
 // N'autoriser que les chiffres dans le téléphone
 if (telEl) {
     telEl.addEventListener("input", () => {
         telEl.value = telEl.value.replace(/\D/g, "");
     });
-}
-
-// Convertit "7h", "6h30", "06:30", "7.30" en "HH:MM" pour le tri
-function normaliserHeure(valeur) {
-    const propre = valeur.trim().toLowerCase().replace(/\s+/g, "");
-    if (!propre) return "";
-
-    const match = propre.match(/^(\d{1,2})(?:[h:.](\d{1,2}))?$/);
-    if (!match) return "";
-
-    const heures = Number(match[1]);
-    const minutes = match[2] ? Number(match[2]) : 0;
-
-    if (heures > 23 || minutes > 59) return "";
-
-    return `${String(heures).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
 function reinitialiserErreurNom() {
@@ -82,20 +80,109 @@ if (nomEl) {
     nomEl.addEventListener("input", reinitialiserErreurNom);
 }
 
+// Ouvrir la petite fenêtre de statut pour un produit
+function ouvrirModalStatut(produit) {
+    produitEnCoursStatut = produit;
+    modalStatutProduitEl.textContent = `${produit.quantite} × ${produit.nom}`;
+    modalMisDeCoteEl.checked = produit.misDeCote || false;
+    modalChezSebEl.checked = produit.chezSeb || false;
+    modalStatutEl.classList.remove("cache");
+}
+
+// Fermer et enregistrer la petite fenêtre de statut
+modalStatutValiderBtn.addEventListener("click", () => {
+    if (produitEnCoursStatut) {
+        produitEnCoursStatut.misDeCote = modalMisDeCoteEl.checked;
+        produitEnCoursStatut.chezSeb = modalChezSebEl.checked;
+        produitEnCoursStatut = null;
+        afficherRecapitulatif();
+    }
+    modalStatutEl.classList.add("cache");
+});
+
 // Ouvrir la caisse
-export function ouvrirCaisse(callback) {
-    commande = [];
+export function ouvrirCaisse(callback, commandeExistante = null, options = {}) {
+
+    modeHabituel = options.habituelle || false;
+    elementRetour = options.retourVers || application;
+
+    commande = commandeExistante
+        ? commandeExistante.produits.map(produit => ({ ...produit }))
+        : [];
+
     quantiteSaisie = "";
     enregistrerCommande = callback;
 
-    if (nomEl) nomEl.value = "";
-    if (telEl) telEl.value = "";
-    if (heureHEl) heureHEl.value = "";
-    if (heureMEl) heureMEl.value = "00";
-    if (commentaireEl) commentaireEl.value = "";
+    if (nomEl) {
+        nomEl.value = commandeExistante?.nom || "";
+    }
+
+    if (telEl) {
+        telEl.value = commandeExistante?.telephone || "";
+    }
+
+    if (heureHEl) {
+        heureHEl.value = commandeExistante?.heure
+            ? commandeExistante.heure.split(":")[0]
+            : "";
+    }
+
+    if (heureMEl) {
+        heureMEl.value = commandeExistante?.heure
+            ? commandeExistante.heure.split(":")[1]
+            : "00";
+    }
+
+    if (champJourHabituelEl) {
+        if (modeHabituel) {
+            champJourHabituelEl.classList.remove("cache");
+        } else {
+            champJourHabituelEl.classList.add("cache");
+        }
+    }
+
+    if (jourHabituelEl) {
+        if (commandeExistante && commandeExistante.jourSemaine !== undefined) {
+            jourHabituelEl.value = String(commandeExistante.jourSemaine);
+        } else {
+            jourHabituelEl.value = "2";
+        }
+    }
+
+    if (payeEl) {
+        payeEl.checked = commandeExistante?.paye || false;
+    }
+
+    if (commentaireEl) {
+        commentaireEl.value = commandeExistante?.commentaire || "";
+    }
+
     reinitialiserErreurNom();
 
+    // Adapter le titre et le bouton
+    const titre = document.querySelector(".caisse-header h1");
+    const boutonEnregistrer = document.getElementById("enregistrer-commande");
+
+    if (titre) {
+        if (modeHabituel) {
+            titre.textContent = commandeExistante
+                ? "Modifier la commande habituelle"
+                : "Nouvelle commande habituelle";
+        } else {
+            titre.textContent = commandeExistante
+                ? "Modifier la commande"
+                : "Nouvelle commande";
+        }
+    }
+
+    if (boutonEnregistrer) {
+        boutonEnregistrer.textContent = commandeExistante
+            ? "Enregistrer les modifications"
+            : "Enregistrer la commande";
+    }
+
     application.classList.add("cache");
+    if (elementRetour) elementRetour.classList.add("cache");
     caisse.classList.remove("cache");
 
     afficherQuantite();
@@ -113,7 +200,8 @@ function fermerCaisse() {
     }
 
     caisse.classList.add("cache");
-    application.classList.remove("cache");
+    modalStatutEl.classList.add("cache");
+    if (elementRetour) elementRetour.classList.remove("cache");
 }
 
 // Afficher les catégories
@@ -170,7 +258,12 @@ function ajouterProduit(nom) {
     if (produitExistant) {
         produitExistant.quantite += quantite;
     } else {
-        commande.push({ nom: nom, quantite: quantite });
+        commande.push({
+            nom: nom,
+            quantite: quantite,
+            misDeCote: false,
+            chezSeb: false
+        });
     }
 
     quantiteSaisie = "";
@@ -190,23 +283,62 @@ function afficherRecapitulatif() {
     recapitulatifEl.replaceChildren();
 
     commande.forEach(produit => {
+
         const ligne = document.createElement("div");
         ligne.className = "recap-ligne";
 
+        // Informations du produit + points colorés
+        const informations = document.createElement("div");
+        informations.className = "recap-produit";
+
         const texte = document.createElement("span");
         texte.textContent = `${produit.quantite} × ${produit.nom}`;
+        informations.append(texte);
+
+        if (produit.misDeCote) {
+            const pointJaune = document.createElement("span");
+            pointJaune.className = "point-statut point-jaune";
+            pointJaune.title = "Mis de côté";
+            informations.append(pointJaune);
+        }
+
+        if (produit.chezSeb) {
+            const pointVert = document.createElement("span");
+            pointVert.className = "point-statut point-vert";
+            pointVert.title = "Noté chez Seb";
+            informations.append(pointVert);
+        }
+
+        // Actions à droite : bouton discret statut + supprimer
+        const actions = document.createElement("div");
+        actions.className = "recap-actions";
+
+        const btnStatut = document.createElement("button");
+        btnStatut.type = "button";
+        btnStatut.className = "btn-statut-discret";
+        btnStatut.textContent = "⋯";
+        btnStatut.title = "Statut (Mis de côté / Noté chez Seb)";
+        btnStatut.setAttribute("aria-label", `Statut pour ${produit.nom}`);
+
+        btnStatut.addEventListener("click", () => {
+            ouvrirModalStatut(produit);
+        });
 
         const supprimer = document.createElement("button");
         supprimer.type = "button";
         supprimer.textContent = "✕";
-        supprimer.setAttribute("aria-label", `Supprimer ${produit.nom}`);
+        supprimer.setAttribute(
+            "aria-label",
+            `Supprimer ${produit.nom}`
+        );
 
         supprimer.addEventListener("click", () => {
             commande = commande.filter(p => p !== produit);
             afficherRecapitulatif();
         });
 
-        ligne.append(texte, supprimer);
+        actions.append(btnStatut, supprimer);
+        ligne.append(informations, actions);
         recapitulatifEl.append(ligne);
     });
 }
@@ -238,7 +370,7 @@ if (annulerBtn) {
     annulerBtn.addEventListener("click", fermerCaisse);
 }
 
-// Enregistrer la commande (un seul listener)
+// Enregistrer la commande
 document.getElementById("enregistrer-commande").addEventListener("click", () => {
     const nom = nomEl ? nomEl.value.trim() : "";
 
@@ -263,18 +395,26 @@ document.getElementById("enregistrer-commande").addEventListener("click", () => 
     const heureTri = h ? `${h}:${m}` : "";
     const heureAffichage = h ? (m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`) : "";
 
+    const donnees = {
+        nom: nom,
+        telephone: telEl ? telEl.value.trim() : "",
+        heure: heureTri,
+        heureAffichage,
+        paye: payeEl ? payeEl.checked : false,
+        commentaire: commentaireEl ? commentaireEl.value.trim() : "",
+        produits: commande.map(produit => ({ ...produit })),
+        ordre: Date.now()
+    };
+
+    if (modeHabituel && jourHabituelEl) {
+        donnees.jourSemaine = Number(jourHabituelEl.value);
+    }
+
     if (enregistrerCommande) {
-        enregistrerCommande({
-            nom: nom,
-            telephone: telEl ? telEl.value.trim() : "",
-            heure: heureTri,
-            heureAffichage,
-            commentaire: commentaireEl ? commentaireEl.value.trim() : "",
-            produits: commande.map(produit => ({ ...produit })),
-            ordre: Date.now()
-        });
+        enregistrerCommande(donnees);
     }
 
     caisse.classList.add("cache");
-    application.classList.remove("cache");
+    modalStatutEl.classList.add("cache");
+    if (elementRetour) elementRetour.classList.remove("cache");
 });

@@ -48,8 +48,12 @@
 
             <div class="sheethead">
 
-                <div>
+                <div class="sheethead-gauche">
                     <h1 id="date"></h1>
+                    <div class="sheethead-actions">
+                        <button id="btn-habituelles" type="button">Commandes habituelles</button>
+                        <button id="btn-inventaire" type="button">Liste</button>
+                    </div>
                 </div>
 
                 <span class="badge" id="status"></span>
@@ -66,6 +70,7 @@
 
     </main>
 
+    <!-- PAGE CAISSE -->
     <section id="caisse" class="caisse cache" aria-label="Nouvelle commande">
 
         <header class="caisse-header">
@@ -112,7 +117,7 @@
 
                     <label>
                         Téléphone (optionnel)
-                        <input id="client-tel" type="tel" inputmode=""numeric>
+                        <input id="client-tel" type="tel" inputmode="numeric">
                     </label>
 
                     <label>
@@ -147,6 +152,22 @@
                         </div>
                     </label>
 
+                    <label id="champ-jour-habituel" class="cache">
+                        Jour de répétition
+                        <select id="client-jour-habituel">
+                            <option value="2">Mardi</option>
+                            <option value="3">Mercredi</option>
+                            <option value="4">Jeudi</option>
+                            <option value="5">Vendredi</option>
+                            <option value="6">Samedi</option>
+                            <option value="0">Dimanche</option>
+                        </select>
+                    </label>
+
+                    <label class="option-paye">
+                        <input id="client-paye" type="checkbox">
+                        Commande payée
+                    </label>
 
                     <label>
                         Commentaire (optionnel)
@@ -169,6 +190,56 @@
 
         </div>
 
+    </section>
+
+    <!-- PETITE FENÊTRE POUR MIS DE CÔTÉ / NOTÉ CHEZ SEB -->
+    <div id="modal-statut" class="modal-overlay cache" role="dialog" aria-modal="true" aria-labelledby="modal-statut-titre">
+        <div class="modal-boite">
+            <h3 id="modal-statut-titre">Statut du produit</h3>
+            <p id="modal-statut-produit"></p>
+
+            <label class="option-statut">
+                <input id="modal-mis-de-cote" type="checkbox">
+                <span class="point-statut point-jaune"></span>
+                Mis de côté
+            </label>
+
+            <label class="option-statut">
+                <input id="modal-chez-seb" type="checkbox">
+                <span class="point-statut point-vert"></span>
+                Noté chez Seb
+            </label>
+
+            <div class="modal-actions">
+                <button id="modal-statut-valider" class="primary" type="button">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE COMMANDES HABITUELLES -->
+    <section id="page-habituelles" class="sous-page cache" aria-label="Commandes habituelles">
+        <header class="caisse-header">
+            <h1>Commandes habituelles</h1>
+            <button id="fermer-habituelles" type="button">Retour au carnet</button>
+        </header>
+        <div class="sous-page-contenu">
+            <div id="liste-habituelles" class="lines"></div>
+            <button id="ajouter-habituelle" type="button" class="row add-order">
+                + Ajouter une commande habituelle
+            </button>
+        </div>
+    </section>
+
+    <!-- PAGE INVENTAIRE -->
+    <section id="page-inventaire" class="sous-page cache" aria-label="Inventaire du jour">
+        <header class="caisse-header">
+            <h1>Liste</h1>
+            <button id="fermer-inventaire" type="button">Retour au carnet</button>
+        </header>
+        <div class="sous-page-contenu">
+            <h2 id="inventaire-date"></h2>
+            <div id="liste-inventaire" class="lines"></div>
+        </div>
     </section>
 
     <script type="module" src="js/app.js"></script>

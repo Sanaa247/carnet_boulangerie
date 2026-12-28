@@ -127,10 +127,6 @@ button.primary {
     color: #b4a99d;
 }
 
-.row span {
-    font-size: 0.82rem;
-    width: 28px;
-}
 
 /* Affichage du lundi fermé */
 
@@ -370,15 +366,9 @@ button.primary {
     font: inherit;
 }
 
-.commande-entete {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 4px;
-}
 
 .commande-heure {
-    color: #c0392b;
+    color: #6b1d2f;
     font-weight: 700;
     text-decoration: underline;
 }
@@ -413,12 +403,6 @@ button.primary {
     margin-top: 12px;
 }
 
-.commande-entete {
-    display: flex;
-    align-items: baseline;
-    gap: 16px; /* plus d'espace entre l'heure et le nom */
-    margin-bottom: 4px;
-}
 
 .btn-annuler {
     align-self: flex-start;
@@ -451,3 +435,418 @@ button.primary {
     border: 1px solid #d6c9b9;
     border-radius: 8px;
 }
+
+/* ==========================================
+   AFFICHAGE DES COMMANDES DANS LE CARNET
+========================================== */
+
+/* Organisation générale d'une commande */
+
+.commande-ligne {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.6fr) minmax(0, 2.4fr) auto;
+    align-items: start;
+    gap: 12px;
+
+    padding: 18px 10px;
+    border-bottom: 1px solid #e8dfd3;
+
+    color: #302a25;
+}
+
+
+/* Partie gauche : informations client */
+
+.commande-client {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Nom du client */
+
+.commande-nom {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #302a25;
+}
+
+
+/* Heure sous le nom */
+
+.commande-heure {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #a65b43;
+}
+
+
+/* Téléphone sous le nom */
+
+.commande-tel {
+    font-size: 0.8rem;
+    color: #85776b;
+}
+
+
+/* Partie droite : produits */
+
+.commande-details {
+    min-width: 0;
+
+    border-left: 1px solid #e8dfd3;
+    padding: 0 0 0 20px;
+
+    color: #302a25;
+    line-height: 1.6;
+}
+
+
+/* Chaque produit */
+
+.commande-produit {
+    font-size: 0.9rem;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Commentaire */
+
+.commande-commentaire {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #85776b;
+    margin-top: 8px;
+}
+
+
+/* Bouton Modifier */
+
+.btn-modifier {
+    align-self: start;
+
+    background: transparent;
+    color: #76533c;
+
+    border: 1px solid #e4d9ca;
+    border-radius: 8px;
+
+    padding: 7px 12px;
+    min-height: 32px;
+
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition: background 0.2s;
+}
+
+
+/* Survol du bouton */
+
+.btn-modifier:hover {
+    background: #f1e6d8;
+    border-color: #d6c9b9;
+}
+
+
+/* ==========================================
+   ADAPTATION AUX PETITS ÉCRANS
+========================================== */
+
+@media (max-width: 600px) {
+
+    .commande-ligne {
+        grid-template-columns: minmax(80px, 0.7fr) minmax(0, 2.3fr);
+        gap: 12px;
+        padding: 15px 5px;
+    }
+
+    .commande-client {
+        gap: 4px;
+    }
+
+    .commande-nom {
+        font-size: 0.9rem;
+    }
+
+    .commande-heure {
+        font-size: 0.8rem;
+    }
+
+    .commande-tel {
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .commande-details {
+        padding-left: 12px;
+    }
+
+    .commande-produit {
+        font-size: 0.8rem;
+    }
+
+    .btn-modifier {
+        grid-column: 2;
+        justify-self: end;
+
+        margin-top: 5px;
+        padding: 6px 10px;
+
+        font-size: 0.7rem;
+    }
+}
+
+/* ==========================================
+   STATUTS DES PRODUITS
+========================================== */
+
+/* Points de couleur */
+
+.point-statut {
+    display: inline-block;
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    vertical-align: middle;
+}
+
+/* Jaune fluo : mis de côté */
+
+.point-jaune {
+    background: #eaff00;
+    border: 1px solid #b4c000;
+}
+
+/* Vert fluo : noté chez Seb */
+
+.point-vert {
+    background: #39ff14;
+    border: 1px solid #20b800;
+}
+
+/* Produits dans le carnet */
+
+.commande-produit {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+/* Récapitulatif dans la caisse */
+
+.recap-produit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Options sous chaque produit */
+
+.recap-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Chaque case à cocher */
+
+.option-statut {
+    display: inline-flex;
+    align-items: center;
+    flex-direction: row !important;
+    gap: 5px;
+
+    font-size: 0.75rem;
+    color: #67594e;
+
+    cursor: pointer;
+}
+
+/* Cases à cocher */
+
+.option-statut input {
+    cursor: pointer;
+    accent-color: #704*32;
+}
+/* Boutons à côté de la date */
+.sheethead-gauche {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.sheethead-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Bouton discret statut dans la caisse */
+.recap-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-statut-discret {
+    padding: 4px 8px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Case Payé */
+.option-paye {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    cursor: pointer;
+}
+
+.commande-paye {
+    font-weight: bold;
+    color: #15803d;
+    font-size: 0.9em;
+}
+
+/* Commandes habituelles */
+.commande-badge-habituelle {
+    font-size: 0.8em;
+    color: #555;
+}
+
+.commande-annulee {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.actions-habituelle {
+    display: flex;
+    gap: 8px;
+}
+
+/* Sous-pages (Habituelles & Inventaire) */
+.sous-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.sous-page-contenu {
+    margin-top: 16px;
+}
+
+.inventaire-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Petite fenêtre modale pour Mis de côté / Noté chez Seb */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-boite {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+/* Bouton Payer sous les infos client */
+.btn-payer {
+    margin-top: 6px;
+    padding: 4px 10px;
+    font-size: 0.85em;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+}
+
+.btn-payer.est-paye {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #15803d;
+    font-weight: bold;
+}
+
+/* Bouton Modifier mis en valeur sur les commandes habituelles */
+.actions-habituelle .btn-modifier {
+    padding: 10px 16px;
+    font-size: 1em;
+    font-weight: bold;
+}
+
+.actions-habituelle .btn-supprimer {
+    padding: 6px 10px;
+    font-size: 0.85em;
+}
+.actions-habituelle-jour {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+.actions-habituelle-jour .btn-payer {
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.9em;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    cursor: pointer;
+}
+
+.btn-annuler {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.9em;
+    background: transparent;
+    border: 1px solid #704a32;
+    border-radius: 999px;
+    color: #704a32;
+    cursor: pointer;
+    min-height: auto;
+}
+.actions-habituelle-jour .btn-payer.est-paye {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #15803d;
+    font-weight: bold;
+}
+
