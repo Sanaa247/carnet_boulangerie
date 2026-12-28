@@ -1,0 +1,348 @@
+/* Conteneur principal */
+
+.app {
+    max-width: 1100px;
+    margin: auto;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* En-tête */
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 1.1rem;
+    font-weight: 750;
+    color: #76533c;
+}
+
+.sub {
+    font-size: 0.82rem;
+    color: #786d63;
+}
+
+/* Boutons de navigation */
+
+.nav {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Page de l'agenda */
+
+.sheet {
+    background: #fffdf9;
+    border: 1px solid #e4d9ca;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #58432b12;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+/* En-tête de la journée */
+
+.sheethead {
+    padding: 22px 25px;
+    background: #f1e6d8;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: center;
+}
+
+.sheethead-gauche {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.sheethead-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.badge {
+    background: #e7d0b8;
+    color: #674326;
+    border-radius: 30px;
+    padding: 8px 13px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Lignes du carnet */
+
+.lines {
+    padding: 10px 25px 30px;
+}
+
+.row {
+    min-height: 78px;
+    border-bottom: 1px solid #e8dfd3;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #b4a99d;
+}
+
+/* Affichage du lundi fermé */
+
+.closed {
+    padding: 45px 20px;
+    text-align: center;
+    color: #755b48;
+}
+
+.closed strong {
+    font-size: 1.4rem;
+}
+
+/* Message sous l'agenda */
+
+.foot {
+    margin-top: 14px;
+    color: #85776b;
+    font-size: 0.85rem;
+}
+
+/* Bouton pour ajouter une commande */
+
+.add-order {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #e8dfd3;
+    border-radius: 0;
+    background: transparent;
+    color: #76533c;
+    font-weight: 600;
+    text-align: left;
+    padding: 15px;
+}
+
+.add-order:hover {
+    background: #f5f0e8;
+}
+
+.add-order:focus-visible {
+    outline: 3px solid #a66c38;
+    outline-offset: -3px;
+}
+
+/* ==========================================
+   AFFICHAGE DES COMMANDES DANS LE CARNET
+========================================== */
+
+.commande-ligne {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.6fr) minmax(0, 2.4fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 18px 10px;
+    border-bottom: 1px solid #e8dfd3;
+    color: #302a25;
+}
+
+.commande-client {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.commande-nom {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #302a25;
+}
+
+.commande-heure {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #a65b43;
+    text-decoration: underline;
+}
+
+.commande-tel {
+    font-size: 0.8rem;
+    color: #85776b;
+}
+
+.commande-details {
+    min-width: 0;
+    border-left: 1px solid #e8dfd3;
+    padding: 0 0 0 20px;
+    color: #302a25;
+    line-height: 1.6;
+}
+
+.commande-produit {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 0.9rem;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+}
+
+.commande-commentaire {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #85776b;
+    margin-top: 8px;
+}
+
+.commande-paye {
+    font-weight: bold;
+    color: #15803d;
+    font-size: 0.9em;
+}
+
+.commande-badge-habituelle {
+    font-size: 0.8em;
+    color: #555;
+}
+
+.commande-annulee {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+/* Boutons d'action sur une commande */
+
+.btn-modifier {
+    align-self: start;
+    background: transparent;
+    color: #76533c;
+    border: 1px solid #e4d9ca;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 32px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.btn-modifier:hover {
+    background: #f1e6d8;
+    border-color: #d6c9b9;
+}
+
+.btn-payer {
+    margin-top: 6px;
+    padding: 4px 10px;
+    font-size: 0.85em;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+}
+
+.btn-payer.est-paye {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #15803d;
+    font-weight: bold;
+}
+
+.btn-annuler {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.9em;
+    background: transparent;
+    border: 1px solid #704a32;
+    border-radius: 999px;
+    color: #704a32;
+    cursor: pointer;
+    min-height: auto;
+}
+
+.btn-annuler:hover {
+    background: #f1e6d8;
+    color: #c0392b;
+    border-color: #c0392b;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 600px) {
+    .app {
+        padding: 12px;
+    }
+
+    .sheethead {
+        padding: 18px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lines {
+        padding: 5px 15px 20px;
+    }
+
+    .nav {
+        width: 100%;
+    }
+
+    .nav button {
+        flex: 1;
+    }
+
+    .row {
+        min-height: 65px;
+    }
+
+    .commande-ligne {
+        grid-template-columns: minmax(80px, 0.7fr) minmax(0, 2.3fr);
+        gap: 12px;
+        padding: 15px 5px;
+    }
+
+    .commande-client {
+        gap: 4px;
+    }
+
+    .commande-nom {
+        font-size: 0.9rem;
+    }
+
+    .commande-heure {
+        font-size: 0.8rem;
+    }
+
+    .commande-tel {
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .commande-details {
+        padding-left: 12px;
+    }
+
+    .commande-produit {
+        font-size: 0.8rem;
+    }
+
+    .btn-modifier {
+        grid-column: 2;
+        justify-self: end;
+        margin-top: 5px;
+        padding: 6px 10px;
+        font-size: 0.7rem;
+    }
+}

@@ -1,0 +1,59 @@
+/* Sous-pages (Habituelles & Inventaire) */
+
+.sous-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.sous-page-contenu {
+    margin-top: 16px;
+}
+
+.inventaire-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Actions sur les commandes habituelles */
+
+.actions-habituelle {
+    display: flex;
+    gap: 8px;
+}
+
+.actions-habituelle .btn-modifier {
+    padding: 10px 16px;
+    font-size: 1em;
+    font-weight: bold;
+}
+
+.actions-habituelle .btn-supprimer {
+    padding: 6px 10px;
+    font-size: 0.85em;
+}
+
+.actions-habituelle-jour {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.actions-habituelle-jour .btn-payer {
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.9em;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    cursor: pointer;
+}
+
+.actions-habituelle-jour .btn-payer.est-paye {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #15803d;
+    font-weight: bold;
+}

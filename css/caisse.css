@@ -1,0 +1,211 @@
+/* Interface de caisse */
+
+.caisse {
+    min-height: 100vh;
+    padding: 20px;
+    background: #f5f0e8;
+    color: #302a25;
+}
+
+.caisse-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.caisse-contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+}
+
+.caisse-selection,
+.caisse-recapitulatif {
+    min-width: 0;
+    background: #fffdf9;
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid #e4d9ca;
+}
+
+/* Catégories */
+
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.categories button {
+    background: #f1e6d8;
+    color: #674326;
+}
+
+/* Grille des produits */
+
+.produits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.produits button {
+    min-height: 85px;
+    background: white;
+    border: 1px solid #d6c9b9;
+    font-weight: 600;
+}
+
+/* Clavier numérique */
+
+.clavier {
+    max-width: 320px;
+}
+
+.clavier-titre {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.clavier-touches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.clavier-touches button {
+    min-height: 65px;
+    font-size: 1.4rem;
+}
+
+/* Formulaire client & Récapitulatif */
+
+.caisse-recapitulatif {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.client-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.client-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    gap: 4px;
+}
+
+.client-form input,
+.client-form textarea {
+    padding: 6px 8px;
+    font: inherit;
+}
+
+.heure-selects {
+    display: flex;
+    gap: 8px;
+}
+
+.heure-selects select {
+    padding: 6px 8px;
+    font: inherit;
+    background: white;
+    border: 1px solid #d6c9b9;
+    border-radius: 8px;
+}
+
+.option-paye {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    cursor: pointer;
+}
+
+.input-erreur {
+    border-color: #c0392b;
+    outline: 2px solid rgba(192, 57, 43, 0.25);
+}
+
+.champ-erreur {
+    color: #c0392b;
+    font-size: 0.8rem;
+    min-height: 1em;
+}
+
+.recap-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8dfd3;
+}
+
+.recap-produit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.recap-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.recap-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.btn-statut-discret {
+    padding: 4px 8px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#enregistrer-commande {
+    margin-top: auto;
+    width: 100%;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 700px) {
+    .caisse {
+        padding: 12px;
+    }
+
+    .caisse-contenu {
+        grid-template-columns: 1fr;
+    }
+
+    .caisse-selection,
+    .caisse-recapitulatif {
+        padding: 15px;
+    }
+
+    .produits {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .clavier {
+        max-width: none;
+    }
+}
