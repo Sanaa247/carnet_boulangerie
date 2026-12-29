@@ -20,12 +20,12 @@
 .brand {
     font-size: 1.1rem;
     font-weight: 750;
-    color: #76533c;
+    color: var(--bordeaux);
 }
 
 .sub {
     font-size: 0.82rem;
-    color: #786d63;
+    color: var(--brun-doux);
 }
 
 /* Boutons de navigation */
@@ -40,10 +40,10 @@
 /* Page de l'agenda */
 
 .sheet {
-    background: #fffdf9;
-    border: 1px solid #e4d9ca;
+    background: var(--ivoire);
+    border: 1px solid var(--beige);
     border-radius: 18px;
-    box-shadow: 0 8px 25px #58432b12;
+    box-shadow: 0 8px 25px rgba(82, 57, 40, 0.09);
     margin-top: 20px;
     overflow: hidden;
 }
@@ -52,7 +52,7 @@
 
 .sheethead {
     padding: 22px 25px;
-    background: #f1e6d8;
+    background: var(--rose-clair);
     display: flex;
     justify-content: space-between;
     gap: 15px;
@@ -72,8 +72,8 @@
 }
 
 .badge {
-    background: #e7d0b8;
-    color: #674326;
+    background: var(--bordeaux);
+    color: var(--ivoire);
     border-radius: 30px;
     padding: 8px 13px;
     font-weight: 700;
@@ -88,11 +88,11 @@
 
 .row {
     min-height: 78px;
-    border-bottom: 1px solid #e8dfd3;
+    border-bottom: 1px solid var(--beige);
     display: flex;
     align-items: center;
     gap: 15px;
-    color: #b4a99d;
+    color: var(--brun-doux);
 }
 
 /* Affichage du lundi fermé */
@@ -100,7 +100,7 @@
 .closed {
     padding: 45px 20px;
     text-align: center;
-    color: #755b48;
+    color: var(--brun-doux);
 }
 
 .closed strong {
@@ -111,7 +111,7 @@
 
 .foot {
     margin-top: 14px;
-    color: #85776b;
+    color: var(--brun-doux);
     font-size: 0.85rem;
 }
 
@@ -120,21 +120,21 @@
 .add-order {
     width: 100%;
     border: none;
-    border-bottom: 1px solid #e8dfd3;
+    border-bottom: 1px solid var(--beige);
     border-radius: 0;
     background: transparent;
-    color: #76533c;
+    color: var(--brun-doux);
     font-weight: 600;
     text-align: left;
     padding: 15px;
 }
 
 .add-order:hover {
-    background: #f5f0e8;
+    background: var(--creme);
 }
 
 .add-order:focus-visible {
-    outline: 3px solid #a66c38;
+    outline: 3px solid var(--bordeaux);
     outline-offset: -3px;
 }
 
@@ -148,8 +148,8 @@
     align-items: start;
     gap: 12px;
     padding: 18px 10px;
-    border-bottom: 1px solid #e8dfd3;
-    color: #302a25;
+    border-bottom: 1px solid var(--beige);
+    color: var(--brun);
 }
 
 .commande-client {
@@ -164,26 +164,26 @@
 .commande-nom {
     font-size: 1rem;
     font-weight: 700;
-    color: #302a25;
+    color: var(--brun);
 }
 
 .commande-heure {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #a65b43;
+    color: #e00000;
     text-decoration: underline;
 }
 
 .commande-tel {
     font-size: 0.8rem;
-    color: #85776b;
+    color: var(--brun-doux);
 }
 
 .commande-details {
     min-width: 0;
-    border-left: 1px solid #e8dfd3;
+    border-left: 1px solid var(--beige);
     padding: 0 0 0 20px;
-    color: #302a25;
+    color: var(--brun);
     line-height: 1.6;
 }
 
@@ -200,7 +200,7 @@
 .commande-commentaire {
     font-size: 0.8rem;
     font-style: italic;
-    color: #85776b;
+    color: var(--brun-doux);
     margin-top: 8px;
 }
 
@@ -212,7 +212,7 @@
 
 .commande-badge-habituelle {
     font-size: 0.8em;
-    color: #555;
+    color: var(--brun-doux);
 }
 
 .commande-annulee {
@@ -225,8 +225,8 @@
 .btn-modifier {
     align-self: start;
     background: transparent;
-    color: #76533c;
-    border: 1px solid #e4d9ca;
+    color: var(--brun-doux);
+    border: 1px solid var(--beige);
     border-radius: 8px;
     padding: 7px 12px;
     min-height: 32px;
@@ -238,8 +238,8 @@
 }
 
 .btn-modifier:hover {
-    background: #f1e6d8;
-    border-color: #d6c9b9;
+    background: var(--beige);
+    border-color: var(--bordure);
 }
 
 .btn-payer {
@@ -248,8 +248,8 @@
     font-size: 0.85em;
     cursor: pointer;
     border-radius: 6px;
-    border: 1px solid #cbd5e1;
-    background: #fff;
+    border: 1px solid var(--beige);
+    background: var(--ivoire);
 }
 
 .btn-payer.est-paye {
@@ -265,15 +265,15 @@
     padding: 8px 14px;
     font-size: 0.9em;
     background: transparent;
-    border: 1px solid #704a32;
+    border: 1px solid var(--bordeaux);
     border-radius: 999px;
-    color: #704a32;
+    color: var(--bordeaux);
     cursor: pointer;
     min-height: auto;
 }
 
 .btn-annuler:hover {
-    background: #f1e6d8;
+    background: var(--beige);
     color: #c0392b;
     border-color: #c0392b;
 }
@@ -345,4 +345,20 @@
         padding: 6px 10px;
         font-size: 0.7rem;
     }
+}
+
+.actions-habituelle-jour {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.actions-habituelle-jour .btn-payer {
+    margin-top: 0;
+}
+
+.btn-payer.est-paye:hover {
+    background: #dcfce7;
+    border-color: #15803d;
 }

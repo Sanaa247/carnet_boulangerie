@@ -13,96 +13,107 @@ function afficherListeHabituelles() {
     const etat = chargerEtat();
     listeHabituellesEl.replaceChildren();
 
-    if (etat.commandesHabituelles.length === 0) {
-        const vide = document.createElement("div");
-        vide.className = "row";
-        vide.textContent = "Aucune commande habituelle enregistrée.";
-        listeHabituellesEl.append(vide);
-        return;
-    }
+    const jours = [2, 3, 4, 5, 6, 0];
+    if (etat.commandesHabituelles.some(c => c.jourSemaine === 1)) jours.unshift(1);
 
-    etat.commandesHabituelles.forEach((commande, index) => {
-        const ligne = document.createElement("div");
-        ligne.className = "row commande-ligne";
+    jours.forEach(jourSemaine => {
+        const section = document.createElement("section");
+        section.className = "habituelles-jour";
 
-        const client = document.createElement("div");
-        client.className = "commande-client";
+        const titre = document.createElement("h2");
+        titre.textContent = nomsJours[jourSemaine];
+        section.append(titre);
 
-        const nom = document.createElement("strong");
-        nom.className = "commande-nom";
-        nom.textContent = commande.nom;
-        client.append(nom);
+        const commandes = etat.commandesHabituelles
+            .map((commande, index) => ({ commande, index }))
+            .filter(({ commande }) => commande.jourSemaine === jourSemaine);
 
-        const jour = document.createElement("div");
-        jour.className = "commande-badge-habituelle";
-        jour.textContent = `Tous les ${nomsJours[commande.jourSemaine].toLowerCase()}s`;
-        client.append(jour);
-
-        if (commande.heure || commande.heureAffichage) {
-            const heure = document.createElement("div");
-            heure.className = "commande-heure";
-            heure.textContent = commande.heureAffichage || commande.heure;
-            client.append(heure);
+        if (commandes.length === 0) {
+            const vide = document.createElement("p");
+            vide.className = "habituelles-jour-vide";
+            vide.textContent = "Aucune commande habituelle.";
+            section.append(vide);
         }
 
-        if (commande.telephone) {
-            const tel = document.createElement("div");
-            tel.className = "commande-tel";
-            tel.textContent = commande.telephone;
-            client.append(tel);
-        }
+        commandes.forEach(({ commande, index }) => {
+            const ligne = document.createElement("div");
+            ligne.className = "row commande-ligne";
 
-        if (commande.paye) {
-            const paye = document.createElement("div");
-            paye.className = "commande-paye";
-            paye.textContent = "Payé";
-            client.append(paye);
-        }
+            const client = document.createElement("div");
+            client.className = "commande-client";
 
-        const details = document.createElement("div");
-        details.className = "commande-details";
+            const nom = document.createElement("strong");
+            nom.className = "commande-nom";
+            nom.textContent = commande.nom;
+            client.append(nom);
 
-        commande.produits.forEach(produit => {
-            const element = document.createElement("div");
-            element.className = "commande-produit";
-            element.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
-            details.append(element);
-        });
+            if (commande.heure || commande.heureAffichage) {
+                const heure = document.createElement("div");
+                heure.className = "commande-heure";
+                heure.textContent = commande.heureAffichage || commande.heure;
+                client.append(heure);
+            }
 
-        const actions = document.createElement("div");
-        actions.className = "actions-habituelle";
+            if (commande.telephone) {
+                const tel = document.createElement("div");
+                tel.className = "commande-tel";
+                tel.textContent = commande.telephone;
+                client.append(tel);
+            }
 
-        const btnModifier = document.createElement("button");
-        btnModifier.type = "button";
-        btnModifier.className = "btn-modifier";
-        btnModifier.textContent = "Modifier";
-        btnModifier.addEventListener("click", () => {
-            definirContexteCaisse({
-                mode: "modifier-habituelle",
-                indexHabituelle: index,
-                retourUrl: "habituelles.html",
-                habituelle: true,
-                commandeExistante: commande
+            if (commande.paye) {
+                const paye = document.createElement("div");
+                paye.className = "commande-paye";
+                paye.textContent = "Payé";
+                client.append(paye);
+            }
+
+            const details = document.createElement("div");
+            details.className = "commande-details";
+
+            commande.produits.forEach(produit => {
+                const element = document.createElement("div");
+                element.className = "commande-produit";
+                element.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
+                details.append(element);
             });
-            window.location.href = "caisse.html";
-        });
 
-        const btnSupprimer = document.createElement("button");
-        btnSupprimer.type = "button";
-        btnSupprimer.className = "btn-supprimer";
-        btnSupprimer.textContent = "Supprimer";
-        btnSupprimer.addEventListener("click", () => {
-            const confirmation = confirm(`Supprimer la commande habituelle de ${commande.nom} ?`);
-            if (!confirmation) return;
-            const courant = chargerEtat();
-            courant.commandesHabituelles.splice(index, 1);
-            sauvegarderEtat(courant);
-            afficherListeHabituelles();
-        });
+            const actions = document.createElement("div");
+            actions.className = "actions-habituelle";
 
-        actions.append(btnModifier, btnSupprimer);
-        ligne.append(client, details, actions);
-        listeHabituellesEl.append(ligne);
+            const btnModifier = document.createElement("button");
+            btnModifier.type = "button";
+            btnModifier.className = "btn-modifier";
+            btnModifier.textContent = "Modifier";
+            btnModifier.addEventListener("click", () => {
+                definirContexteCaisse({
+                    mode: "modifier-habituelle",
+                    indexHabituelle: index,
+                    retourUrl: "habituelles.html",
+                    habituelle: true,
+                    commandeExistante: commande
+                });
+                window.location.href = "caisse.html";
+            });
+
+            const btnSupprimer = document.createElement("button");
+            btnSupprimer.type = "button";
+            btnSupprimer.className = "btn-supprimer";
+            btnSupprimer.textContent = "Supprimer";
+            btnSupprimer.addEventListener("click", () => {
+                const confirmation = confirm(`Supprimer la commande habituelle de ${commande.nom} ?`);
+                if (!confirmation) return;
+                const courant = chargerEtat();
+                courant.commandesHabituelles.splice(index, 1);
+                sauvegarderEtat(courant);
+                afficherListeHabituelles();
+            });
+
+            actions.append(btnModifier, btnSupprimer);
+            ligne.append(client, details, actions);
+            section.append(ligne);
+        });
+        listeHabituellesEl.append(section);
     });
 }
 

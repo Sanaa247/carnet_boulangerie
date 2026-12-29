@@ -24,13 +24,13 @@
     justify-content: flex-start;
     align-items: center;
     gap: 6px;
-    color: #000;
+    color: var(--brun);
     opacity: 1;
     font-weight: 600;
 }
 
 #liste-inventaire .inventaire-ligne > * {
-    color: #000;
+    color: var(--brun);
 }
 
 #liste-inventaire .inventaire-ligne strong {
@@ -68,8 +68,8 @@
     padding: 8px 14px;
     font-size: 0.9em;
     border-radius: 999px;
-    border: 1px solid #cbd5e1;
-    background: #fff;
+    border: 1px solid var(--beige);
+    background: var(--ivoire);
     cursor: pointer;
 }
 
@@ -78,4 +78,175 @@
     border-color: #15803d;
     color: #15803d;
     font-weight: bold;
+}
+
+.regle-form, #choix-produit fieldset {
+    background: var(--ivoire);
+    border-color: var(--bordure);
+    border-radius: 12px;
+}
+
+/* Présentation commune des trois pages de gestion */
+.sous-page {
+    max-width: 1000px;
+    padding: clamp(14px, 3vw, 28px);
+}
+
+.sous-page > .caisse-header {
+    padding: 18px 22px;
+    background: var(--bordeaux);
+    border: 1px solid var(--bordeaux);
+    border-radius: 16px;
+    color: var(--ivoire);
+    box-shadow: 0 4px 14px rgba(82, 57, 40, 0.14);
+}
+
+.sous-page > .caisse-header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.sous-page > .caisse-header .btn-lien {
+    background: var(--ivoire);
+    color: var(--bordeaux);
+    border-color: var(--ivoire);
+    box-shadow: none;
+}
+
+.sous-page > .caisse-header .btn-lien:hover {
+    background: var(--beige);
+    border-color: var(--beige);
+}
+
+.sous-page-contenu {
+    padding: clamp(14px, 3vw, 24px);
+    background: var(--ivoire);
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(82, 57, 40, 0.07);
+}
+
+.sous-page-contenu h2 {
+    color: var(--bordeaux);
+    font-size: 1.25rem;
+    margin: 0 0 14px;
+}
+
+.sous-page .lines {
+    padding: 0;
+}
+
+/* Liste des produits commandés */
+#page-inventaire #inventaire-date {
+    padding: 12px 15px;
+    background: var(--rose-clair);
+    border-left: 4px solid var(--bordeaux);
+    border-radius: 8px;
+}
+
+#liste-inventaire .inventaire-ligne {
+    min-height: 48px;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--bordure);
+}
+
+#liste-inventaire .inventaire-ligne:nth-child(even) {
+    background: var(--creme);
+    border-radius: 8px;
+}
+
+#liste-inventaire .inventaire-ligne strong {
+    min-width: 38px;
+    padding: 4px 10px;
+    text-align: center;
+    border-radius: 20px;
+    background: var(--beige);
+    color: var(--brun);
+}
+
+/* Commandes habituelles */
+#liste-habituelles .commande-ligne {
+    margin-bottom: 12px;
+    padding: 16px;
+    background: var(--creme);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+}
+
+#liste-habituelles .commande-nom {
+    color: var(--bordeaux);
+}
+
+#ajouter-habituelle {
+    width: auto;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: var(--bordeaux);
+    color: var(--ivoire);
+    border: 1px solid var(--bordeaux);
+    border-radius: 10px;
+}
+
+#ajouter-habituelle:hover {
+    background: var(--bordeaux-fonce);
+}
+
+/* Gestion des produits */
+.sous-page-contenu > fieldset,
+.sous-page-contenu .regle-form {
+    min-width: 0;
+    padding: 16px;
+    background: var(--creme);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+}
+
+.sous-page-contenu legend,
+.sous-page-contenu .regle-form h2 {
+    color: var(--bordeaux);
+    font-weight: 700;
+}
+
+#choix-produit fieldset {
+    background: var(--ivoire);
+}
+
+#liste-regles .regle-ligne {
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--creme);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .sous-page > .caisse-header {
+        padding: 15px;
+    }
+
+    #liste-habituelles .commande-ligne {
+        padding: 12px;
+    }
+}
+
+/* Subdivisions par jour des commandes habituelles */
+.habituelles-jour + .habituelles-jour {
+    margin-top: 24px;
+}
+
+.habituelles-jour > h2 {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--rose-clair);
+    border-left: 4px solid var(--bordeaux);
+    border-radius: 8px;
+}
+
+.habituelles-jour-vide {
+    margin: 0;
+    padding: 8px 14px;
+    color: var(--brun-doux);
+    font-size: 0.9rem;
 }

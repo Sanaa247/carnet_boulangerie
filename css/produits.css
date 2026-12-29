@@ -5,7 +5,7 @@
     max-width: 100%;
     margin-top: 5px;
 }
-.regle-form { border: 1px solid #ccc; border-radius: 12px; padding: 16px; margin: 20px 0; }
+.regle-form { border: 1px solid var(--beige); border-radius: 12px; padding: 16px; margin: 20px 0; }
 #cases-jours { display: flex; flex-wrap: wrap; gap: 12px; }
 #cases-jours label, .sous-page .case-regle { display: flex; align-items: center; gap: 6px; }
 [hidden] { display: none !important; }
@@ -15,7 +15,7 @@
 #choix-produit label { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
 #choix-produit fieldset { min-width: 0; }
 
-#liste-regles .regle-ligne > span { color: #241a13; }
+#liste-regles .regle-ligne > span { color: var(--brun); }
 #liste-regles .regle-ligne {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
