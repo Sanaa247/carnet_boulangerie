@@ -6,6 +6,15 @@
     padding: 16px;
 }
 
+.sous-page .caisse-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
 .sous-page-contenu {
     margin-top: 16px;
 }

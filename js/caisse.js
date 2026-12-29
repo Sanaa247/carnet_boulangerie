@@ -26,6 +26,8 @@ const modalMisDeCoteEl = document.getElementById("modal-mis-de-cote");
 const modalChezSebEl = document.getElementById("modal-chez-seb");
 const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
 
+const CLE_SESSION_CAISSE = "caisse_commande_en_cours";
+
 let produitEnCoursStatut = null;
 
 // Produits provisoires, à personnaliser plus tard
@@ -63,6 +65,7 @@ let quantiteSaisie = "";
 let enregistrerCommande = null;
 let elementRetour = application;
 let modeHabituel = false;
+let pageRetour = "index.html";
 
 // N'autoriser que les chiffres dans le téléphone
 if (telEl) {
@@ -82,27 +85,31 @@ if (nomEl) {
 
 // Ouvrir la petite fenêtre de statut pour un produit
 function ouvrirModalStatut(produit) {
+    if (!modalStatutEl) return;
     produitEnCoursStatut = produit;
-    modalStatutProduitEl.textContent = `${produit.quantite} × ${produit.nom}`;
-    modalMisDeCoteEl.checked = produit.misDeCote || false;
-    modalChezSebEl.checked = produit.chezSeb || false;
+    if (modalStatutProduitEl) {
+        modalStatutProduitEl.textContent = `${produit.quantite} × ${produit.nom}`;
+    }
+    if (modalMisDeCoteEl) modalMisDeCoteEl.checked = produit.misDeCote || false;
+    if (modalChezSebEl) modalChezSebEl.checked = produit.chezSeb || false;
     modalStatutEl.classList.remove("cache");
 }
 
 // Fermer et enregistrer la petite fenêtre de statut
-modalStatutValiderBtn.addEventListener("click", () => {
-    if (produitEnCoursStatut) {
-        produitEnCoursStatut.misDeCote = modalMisDeCoteEl.checked;
-        produitEnCoursStatut.chezSeb = modalChezSebEl.checked;
-        produitEnCoursStatut = null;
-        afficherRecapitulatif();
-    }
-    modalStatutEl.classList.add("cache");
-});
+if (modalStatutValiderBtn) {
+    modalStatutValiderBtn.addEventListener("click", () => {
+        if (produitEnCoursStatut) {
+            produitEnCoursStatut.misDeCote = modalMisDeCoteEl ? modalMisDeCoteEl.checked : false;
+            produitEnCoursStatut.chezSeb = modalChezSebEl ? modalChezSebEl.checked : false;
+            produitEnCoursStatut = null;
+            afficherRecapitulatif();
+        }
+        if (modalStatutEl) modalStatutEl.classList.add("cache");
+    });
+}
 
-// Ouvrir la caisse
+// Ouvrir la caisse (mode mono-page / compatibilité)
 export function ouvrirCaisse(callback, commandeExistante = null, options = {}) {
-
     modeHabituel = options.habituelle || false;
     elementRetour = options.retourVers || application;
 
@@ -113,53 +120,9 @@ export function ouvrirCaisse(callback, commandeExistante = null, options = {}) {
     quantiteSaisie = "";
     enregistrerCommande = callback;
 
-    if (nomEl) {
-        nomEl.value = commandeExistante?.nom || "";
-    }
-
-    if (telEl) {
-        telEl.value = commandeExistante?.telephone || "";
-    }
-
-    if (heureHEl) {
-        heureHEl.value = commandeExistante?.heure
-            ? commandeExistante.heure.split(":")[0]
-            : "";
-    }
-
-    if (heureMEl) {
-        heureMEl.value = commandeExistante?.heure
-            ? commandeExistante.heure.split(":")[1]
-            : "00";
-    }
-
-    if (champJourHabituelEl) {
-        if (modeHabituel) {
-            champJourHabituelEl.classList.remove("cache");
-        } else {
-            champJourHabituelEl.classList.add("cache");
-        }
-    }
-
-    if (jourHabituelEl) {
-        if (commandeExistante && commandeExistante.jourSemaine !== undefined) {
-            jourHabituelEl.value = String(commandeExistante.jourSemaine);
-        } else {
-            jourHabituelEl.value = "2";
-        }
-    }
-
-    if (payeEl) {
-        payeEl.checked = commandeExistante?.paye || false;
-    }
-
-    if (commentaireEl) {
-        commentaireEl.value = commandeExistante?.commentaire || "";
-    }
-
+    remplirFormulaire(commandeExistante);
     reinitialiserErreurNom();
 
-    // Adapter le titre et le bouton
     const titre = document.querySelector(".caisse-header h1");
     const boutonEnregistrer = document.getElementById("enregistrer-commande");
 
@@ -181,13 +144,56 @@ export function ouvrirCaisse(callback, commandeExistante = null, options = {}) {
             : "Enregistrer la commande";
     }
 
-    application.classList.add("cache");
+    if (application) application.classList.add("cache");
     if (elementRetour) elementRetour.classList.add("cache");
-    caisse.classList.remove("cache");
+    if (caisse) caisse.classList.remove("cache");
 
     afficherQuantite();
     afficherCategories();
     afficherRecapitulatif();
+}
+
+function remplirFormulaire(commandeExistante) {
+    if (nomEl) nomEl.value = commandeExistante?.nom || "";
+    if (telEl) telEl.value = commandeExistante?.telephone || "";
+
+    if (heureHEl) {
+        heureHEl.value = commandeExistante?.heure
+            ? commandeExistante.heure.split(":")[0]
+            : "";
+    }
+
+    if (heureMEl) {
+        heureMEl.value = commandeExistante?.heure
+            ? commandeExistante.heure.split(":")[1]
+            : "00";
+    }
+
+    if (champJourHabituelEl) {
+        champJourHabituelEl.classList.toggle("cache", !modeHabituel);
+    }
+
+    if (jourHabituelEl) {
+        jourHabituelEl.value =
+            commandeExistante && commandeExistante.jourSemaine !== undefined
+                ? String(commandeExistante.jourSemaine)
+                : "2";
+    }
+
+    if (payeEl) payeEl.checked = commandeExistante?.paye || false;
+    if (commentaireEl) commentaireEl.value = commandeExistante?.commentaire || "";
+}
+
+function revenirVersPage() {
+    if (caisse) caisse.classList.add("cache");
+    if (modalStatutEl) modalStatutEl.classList.add("cache");
+
+    if (!application) {
+        window.location.href = pageRetour;
+        return;
+    }
+
+    if (elementRetour) elementRetour.classList.remove("cache");
 }
 
 // Fermer la caisse
@@ -199,13 +205,13 @@ function fermerCaisse() {
         if (!confirmation) return;
     }
 
-    caisse.classList.add("cache");
-    modalStatutEl.classList.add("cache");
-    if (elementRetour) elementRetour.classList.remove("cache");
+    sessionStorage.removeItem(CLE_SESSION_CAISSE);
+    revenirVersPage();
 }
 
 // Afficher les catégories
 function afficherCategories() {
+    if (!categoriesEl) return;
     categoriesEl.replaceChildren();
 
     Object.keys(catalogue).forEach((categorie, index) => {
@@ -227,6 +233,7 @@ function afficherCategories() {
 
 // Afficher les produits d'une catégorie
 function afficherProduits(categorie) {
+    if (!produitsEl) return;
     produitsEl.replaceChildren();
 
     catalogue[categorie].forEach(nom => {
@@ -280,14 +287,13 @@ function afficherQuantite() {
 
 // Afficher le récapitulatif
 function afficherRecapitulatif() {
+    if (!recapitulatifEl) return;
     recapitulatifEl.replaceChildren();
 
     commande.forEach(produit => {
-
         const ligne = document.createElement("div");
         ligne.className = "recap-ligne";
 
-        // Informations du produit + points colorés
         const informations = document.createElement("div");
         informations.className = "recap-produit";
 
@@ -309,7 +315,6 @@ function afficherRecapitulatif() {
             informations.append(pointVert);
         }
 
-        // Actions à droite : bouton discret statut + supprimer
         const actions = document.createElement("div");
         actions.className = "recap-actions";
 
@@ -327,10 +332,7 @@ function afficherRecapitulatif() {
         const supprimer = document.createElement("button");
         supprimer.type = "button";
         supprimer.textContent = "✕";
-        supprimer.setAttribute(
-            "aria-label",
-            `Supprimer ${produit.nom}`
-        );
+        supprimer.setAttribute("aria-label", `Supprimer ${produit.nom}`);
 
         supprimer.addEventListener("click", () => {
             commande = commande.filter(p => p !== produit);
@@ -353,68 +355,135 @@ document.querySelectorAll("[data-chiffre]").forEach(bouton => {
 });
 
 // Effacer toute la quantité
-document.getElementById("effacer-quantite").addEventListener("click", () => {
-    quantiteSaisie = "";
-    afficherQuantite();
-});
-
-// Corriger le dernier chiffre
-document.getElementById("corriger-quantite").addEventListener("click", () => {
-    quantiteSaisie = quantiteSaisie.slice(0, -1);
-    afficherQuantite();
-});
-
-// Boutons fermer / annuler
-document.getElementById("fermer-caisse").addEventListener("click", fermerCaisse);
-if (annulerBtn) {
-    annulerBtn.addEventListener("click", fermerCaisse);
+const effacerBtn = document.getElementById("effacer-quantite");
+if (effacerBtn) {
+    effacerBtn.addEventListener("click", () => {
+        quantiteSaisie = "";
+        afficherQuantite();
+    });
 }
 
+// Corriger le dernier chiffre
+const corrigerBtn = document.getElementById("corriger-quantite");
+if (corrigerBtn) {
+    corrigerBtn.addEventListener("click", () => {
+        quantiteSaisie = quantiteSaisie.slice(0, -1);
+        afficherQuantite();
+    });
+}
+
+// Boutons fermer / annuler
+const fermerBtn = document.getElementById("fermer-caisse");
+if (fermerBtn) fermerBtn.addEventListener("click", fermerCaisse);
+if (annulerBtn) annulerBtn.addEventListener("click", fermerCaisse);
+
 // Enregistrer la commande
-document.getElementById("enregistrer-commande").addEventListener("click", () => {
-    const nom = nomEl ? nomEl.value.trim() : "";
+const enregistrerBtn = document.getElementById("enregistrer-commande");
+if (enregistrerBtn) {
+    enregistrerBtn.addEventListener("click", () => {
+        const nom = nomEl ? nomEl.value.trim() : "";
 
-    if (!nom) {
-        if (nomEl) {
-            nomEl.classList.add("input-erreur");
-            nomEl.focus();
+        if (!nom) {
+            if (nomEl) {
+                nomEl.classList.add("input-erreur");
+                nomEl.focus();
+            }
+            if (nomErreurEl) {
+                nomErreurEl.textContent = "Nom obligatoire";
+            }
+            return;
         }
-        if (nomErreurEl) {
-            nomErreurEl.textContent = "Nom obligatoire";
+
+        if (commande.length === 0) {
+            alert("Ajoutez au moins un produit.");
+            return;
         }
-        return;
+
+        const h = heureHEl ? heureHEl.value : "";
+        const m = heureMEl ? heureMEl.value : "00";
+        const heureTri = h ? `${h}:${m}` : "";
+        const heureAffichage = h ? (m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`) : "";
+
+        const donnees = {
+            nom: nom,
+            telephone: telEl ? telEl.value.trim() : "",
+            heure: heureTri,
+            heureAffichage,
+            paye: payeEl ? payeEl.checked : false,
+            commentaire: commentaireEl ? commentaireEl.value.trim() : "",
+            produits: commande.map(produit => ({ ...produit })),
+            ordre: Date.now()
+        };
+
+        if (modeHabituel && jourHabituelEl) {
+            donnees.jourSemaine = Number(jourHabituelEl.value);
+        }
+
+        if (enregistrerCommande) {
+            enregistrerCommande(donnees);
+        } else if (!application) {
+            sessionStorage.setItem(
+                "caisse_commande_enregistree",
+                JSON.stringify({
+                    donnees,
+                    habituelle: modeHabituel
+                })
+            );
+            sessionStorage.removeItem(CLE_SESSION_CAISSE);
+        }
+
+        revenirVersPage();
+    });
+}
+
+// Initialisation automatique quand caisse.js est chargé sur caisse.html
+function initialiserPageCaisse() {
+    if (!caisse || application) return;
+
+    const raw = sessionStorage.getItem(CLE_SESSION_CAISSE);
+    let contexte = null;
+
+    if (raw) {
+        try {
+            contexte = JSON.parse(raw);
+        } catch {
+            contexte = null;
+        }
     }
 
-    if (commande.length === 0) {
-        alert("Ajoutez au moins un produit.");
-        return;
+    modeHabituel = Boolean(contexte?.habituelle);
+    pageRetour = contexte?.retour || (modeHabituel ? "habituelle.html" : "index.html");
+
+    const commandeExistante = contexte?.commandeExistante || null;
+    commande = commandeExistante?.produits
+        ? commandeExistante.produits.map(produit => ({ ...produit }))
+        : [];
+
+    remplirFormulaire(commandeExistante);
+
+    const titre = document.querySelector(".caisse-header h1");
+    if (titre) {
+        if (modeHabituel) {
+            titre.textContent = commandeExistante
+                ? "Modifier la commande habituelle"
+                : "Nouvelle commande habituelle";
+        } else {
+            titre.textContent = commandeExistante
+                ? "Modifier la commande"
+                : "Nouvelle commande";
+        }
     }
 
-    const h = heureHEl ? heureHEl.value : "";
-    const m = heureMEl ? heureMEl.value : "00";
-    const heureTri = h ? `${h}:${m}` : "";
-    const heureAffichage = h ? (m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`) : "";
-
-    const donnees = {
-        nom: nom,
-        telephone: telEl ? telEl.value.trim() : "",
-        heure: heureTri,
-        heureAffichage,
-        paye: payeEl ? payeEl.checked : false,
-        commentaire: commentaireEl ? commentaireEl.value.trim() : "",
-        produits: commande.map(produit => ({ ...produit })),
-        ordre: Date.now()
-    };
-
-    if (modeHabituel && jourHabituelEl) {
-        donnees.jourSemaine = Number(jourHabituelEl.value);
+    if (enregistrerBtn) {
+        enregistrerBtn.textContent = commandeExistante
+            ? "Enregistrer les modifications"
+            : "Enregistrer la commande";
     }
 
-    if (enregistrerCommande) {
-        enregistrerCommande(donnees);
-    }
+    caisse.classList.remove("cache");
+    afficherQuantite();
+    afficherCategories();
+    afficherRecapitulatif();
+}
 
-    caisse.classList.add("cache");
-    modalStatutEl.classList.add("cache");
-    if (elementRetour) elementRetour.classList.remove("cache");
-});
+initialiserPageCaisse();
