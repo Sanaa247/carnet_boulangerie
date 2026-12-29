@@ -35,6 +35,11 @@ export function dateDepuisCle(cleDate) {
     return d;
 }
 
+// Une période inclut son dernier jour. Les règles répétitives restent en place.
+export function retirerRestrictionsExpirees(regles, aujourdHui = obtenirCleDate(new Date())) {
+    return regles.filter(regle => !(regle.type === "date" && regle.fin && regle.fin < aujourdHui));
+}
+
 export function chargerEtat() {
     const defaut = {
         dateCle: obtenirCleDate(new Date()),
@@ -42,6 +47,7 @@ export function chargerEtat() {
         commandesHabituelles: [],
         annulationsHabituelles: {},
         paiementsHabituelles: {},
+        reglesProduits: [],
         compteurIdHabituel: 1
     };
 
@@ -54,12 +60,19 @@ export function chargerEtat() {
         }
         if (!brut) return defaut;
         const parsed = JSON.parse(brut);
+        const regles = Array.isArray(parsed.reglesProduits) ? parsed.reglesProduits : [];
+        const reglesActives = retirerRestrictionsExpirees(regles);
+        if (reglesActives.length !== regles.length) {
+            parsed.reglesProduits = reglesActives;
+            localStorage.setItem(CLE_ETAT, JSON.stringify(parsed));
+        }
         return {
             dateCle: parsed.dateCle || defaut.dateCle,
             commandesParJour: parsed.commandesParJour || {},
             commandesHabituelles: parsed.commandesHabituelles || [],
             annulationsHabituelles: parsed.annulationsHabituelles || {},
             paiementsHabituelles: parsed.paiementsHabituelles || {},
+            reglesProduits: reglesActives,
             compteurIdHabituel: parsed.compteurIdHabituel || 1
         };
     } catch {

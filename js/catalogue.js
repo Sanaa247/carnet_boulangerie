@@ -1,6 +1,6 @@
 export const catalogue = {
     "Pains": [
-        "Savoyard", "Vita", "Vita FA", "Épeautre", "Forestier", "6 Céréales",
+        "Savoyard", "Vita", "Vita FA", "Épautre", "Forestier", "6 Céréales",
         "10 Céréales", "Crunchy", "Maya", " Grand campagne", "Petit campagne",
         "Grand viennois", "Petit viennois", "Grand Grand-Mère", "Petit Grand-Mère",
         "Grand □ gris", "Grand □ blanc", "Grand ◯ gris", "Petit □ blanc", "Petit □ gris", "Petit ◯ gris",
@@ -32,6 +32,7 @@ export const catalogue = {
         "Croissant caramel", "Noeud"
     ],
     "Gâteaux": [
+        "Éclair", "Tartelette",
         "Massepain alcool", "Patate", "Souris", "Merveilleux",
         "Meringue", "Moka", "Tartelette citron", "Tartelette riz", "Paris-Brest",
         "Cygne", "Saint-Honoré", "Javanais", "Mousse ind 3choco",
@@ -63,7 +64,7 @@ export const catalogue = {
         "Royal N1", "Fraise N1", "Sablé breton N1","Frangipoire N1",
         "Brésilienne N1", "Massepain citron N1", "Citron meringué N1",
         "Banane N1",
-        "Choco caramel N1", "Djote", "Frangipoire N0",
+        "Choco caramel N1", "Djote verte", "Djote mitoyenne", "Djote jaune", "Frangipoire N0",
         "Massepain N0"
     ],
     "Tartes N2": [

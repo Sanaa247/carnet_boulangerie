@@ -1,3 +1,4 @@
+import { nomProduitAffiche } from "./produits-pain.js";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -64,7 +65,7 @@ function afficherListeHabituelles() {
         commande.produits.forEach(produit => {
             const element = document.createElement("div");
             element.className = "commande-produit";
-            element.textContent = `${produit.quantite} × ${produit.nom}`;
+            element.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
             details.append(element);
         });
 

@@ -1,3 +1,4 @@
+import { nomProduitAffiche } from "./produits-pain.js";
 import { chargerEtat, formatDate, dateDepuisCle } from "./store.js";
 
 const inventaireDateEl = document.getElementById("inventaire-date");
@@ -21,8 +22,9 @@ function afficherInventaire() {
     const totaux = {};
     [...habituellesActives, ...commandesNormales].forEach(commande => {
         commande.produits.forEach(produit => {
-            if (!totaux[produit.nom]) totaux[produit.nom] = 0;
-            totaux[produit.nom] += produit.quantite;
+            const nom = nomProduitAffiche(produit);
+            if (!totaux[nom]) totaux[nom] = 0;
+            totaux[nom] += produit.quantite;
         });
     });
 

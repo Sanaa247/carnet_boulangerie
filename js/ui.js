@@ -1,3 +1,5 @@
+import { nomProduitAffiche } from "./produits-pain.js";
+import { verifierCommande } from "./rules.js";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -139,7 +141,7 @@ export function afficherJour(date) {
             element.className = "commande-produit";
 
             const texte = document.createElement("span");
-            texte.textContent = `${produit.quantite} × ${produit.nom}`;
+            texte.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
             element.append(texte);
 
             if (produit.misDeCote) {
@@ -178,6 +180,10 @@ export function afficherJour(date) {
             btnAnnulerJour.textContent = estAnnulee ? "Rétablir" : "Annuler ce jour";
             btnAnnulerJour.addEventListener("click", () => {
                 const courant = chargerEtat();
+                if (estAnnulee) {
+                    const erreur = verifierCommande(courant, commande.produits, cleDate);
+                    if (erreur) { alert(erreur); return; }
+                }
                 basculerAnnulationJour(courant, cleDate, commande.idHabituelle);
                 sauvegarderEtat(courant);
                 afficherJour(dateCourante);

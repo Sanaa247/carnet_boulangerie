@@ -1,3 +1,4 @@
+import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -36,35 +37,10 @@ const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
 
 let produitEnCoursStatut = null;
 
-// Produits provisoires, à personnaliser plus tard
-const catalogue = {
-    "Pains": [
-        "Pain blanc",
-        "Pain gris",
-        "Baguette"
-    ],
+import { catalogue } from "./catalogue.js";
+import { disponibilite, verifierCommande, restantHabituelle, verifierHabituelle } from "./rules.js";
 
-    "Viennoiseries": [
-        "Croissant",
-        "Couque choco",
-        "Croissant amandes",
-        "Couque raisin",
-        "Croissant fraise",
-        "Brioche nature",
-        "Croissant abricot",
-        "Brioche raisin",
-        "Croissant creme",
-        "Brioche choco",
-        "Croissant caramel",
-        "Noeud"
-    ],
-
-    "Pâtisseries": [
-        "Éclair",
-        "Tartelette",
-        "Merveilleux"
-    ]
-};
+let categorieActuelle = null;
 
 let commande = [];
 let quantiteSaisie = "";
@@ -94,7 +70,7 @@ function ouvrirModalStatut(produit) {
     if (!modalStatutEl) return;
     produitEnCoursStatut = produit;
     if (modalStatutProduitEl) {
-        modalStatutProduitEl.textContent = `${produit.quantite} × ${produit.nom}`;
+        modalStatutProduitEl.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
     }
     if (modalMisDeCoteEl) modalMisDeCoteEl.checked = produit.misDeCote || false;
     if (modalChezSebEl) modalChezSebEl.checked = produit.chezSeb || false;
@@ -216,6 +192,28 @@ function fermerCaisse() {
 }
 
 // Afficher les catégories
+function contexteDisponibilite() {
+    const contexte = lireContexteCaisse() || {};
+    const etat = chargerEtat();
+    const idHabituelle = contexte.mode === "modifier-habituelle"
+        ? etat.commandesHabituelles[contexte.indexHabituelle]?.idHabituelle
+        : undefined;
+    return {
+        contexte: { ...contexte, idHabituelle },
+        cleDate: contexte.cleDate || etat.dateCle,
+        jour: Number(jourHabituelEl?.value ?? 2)
+    };
+}
+
+function restantPour(nom, etat = null) {
+    const { contexte, cleDate, jour } = contexteDisponibilite();
+    const courant = etat || chargerEtat();
+    const restant = modeHabituel
+        ? restantHabituelle(courant, nom, jour, contexte)
+        : disponibilite(courant, nom, cleDate, contexte).restant;
+    return restant - (commande.find(p => p.nom === nom)?.quantite || 0);
+}
+
 function afficherCategories() {
     if (!categoriesEl) return;
     categoriesEl.replaceChildren();
@@ -240,12 +238,16 @@ function afficherCategories() {
 // Afficher les produits d'une catégorie
 function afficherProduits(categorie) {
     if (!produitsEl) return;
+    categorieActuelle = categorie;
     produitsEl.replaceChildren();
 
+    const etat = chargerEtat();
     catalogue[categorie].forEach(nom => {
         const bouton = document.createElement("button");
         bouton.type = "button";
-        bouton.textContent = nom;
+        const restant = restantPour(nom, etat);
+        bouton.disabled = restant <= 0;
+        bouton.textContent = nom.trim() + (Number.isFinite(restant) ? ` (${Math.max(0, restant)} restant(s))` : "");
 
         bouton.addEventListener("click", () => {
             ajouterProduit(nom);
@@ -266,7 +268,14 @@ function ajouterProduit(nom) {
         return;
     }
 
-    const produitExistant = commande.find(produit => produit.nom === nom);
+    if (quantite > restantPour(nom)) {
+        alert(`Quantité insuffisante pour ${nom.trim()}.`);
+        return;
+    }
+
+    const produitExistant = commande.find(produit =>
+        produit.nom === nom && (!exigeDecoupe(nom) || !produit.decoupe)
+    );
 
     if (produitExistant) {
         produitExistant.quantite += quantite;
@@ -293,6 +302,7 @@ function afficherQuantite() {
 
 // Afficher le récapitulatif
 function afficherRecapitulatif() {
+    if (categorieActuelle) afficherProduits(categorieActuelle);
     if (!recapitulatifEl) return;
     recapitulatifEl.replaceChildren();
 
@@ -304,7 +314,7 @@ function afficherRecapitulatif() {
         informations.className = "recap-produit";
 
         const texte = document.createElement("span");
-        texte.textContent = `${produit.quantite} × ${produit.nom}`;
+        texte.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
         informations.append(texte);
 
         if (produit.misDeCote) {
@@ -323,6 +333,53 @@ function afficherRecapitulatif() {
 
         const actions = document.createElement("div");
         actions.className = "recap-actions";
+
+        if (exigeDecoupe(produit.nom)) {
+            const choix = document.createElement("div");
+            choix.className = "recap-decoupe";
+            choix.setAttribute("role", "group");
+            choix.setAttribute("aria-label", `Découpe de ${produit.nom}`);
+            for (const [valeur, libelle] of [["coupe", "Coupé"], ["nc", "NC"]]) {
+                const label = document.createElement("label");
+                const caseChoix = document.createElement("input");
+                caseChoix.type = "checkbox";
+                caseChoix.checked = produit.decoupe === valeur;
+                caseChoix.addEventListener("change", () => {
+                    produit.decoupe = caseChoix.checked ? valeur : null;
+                    const identique = produit.decoupe && commande.find(p =>
+                        p !== produit && p.nom === produit.nom && p.decoupe === produit.decoupe
+                    );
+                    if (identique) {
+                        identique.quantite += produit.quantite;
+                        identique.misDeCote ||= produit.misDeCote;
+                        identique.chezSeb ||= produit.chezSeb;
+                        commande = commande.filter(p => p !== produit);
+                    }
+                    afficherRecapitulatif();
+                });
+                label.append(caseChoix, libelle);
+                choix.append(label);
+            }
+            actions.append(choix);
+            if (produit.quantite > 1) {
+                const partager = document.createElement("button");
+                partager.type = "button";
+                partager.textContent = "Partager la quantité";
+                partager.addEventListener("click", () => {
+                    const saisie = prompt(`Combien de ${produit.nom.trim()} souhaitez-vous séparer ?`, "1");
+                    if (saisie === null) return;
+                    const nombre = Number(saisie);
+                    if (!Number.isSafeInteger(nombre) || nombre < 1 || nombre >= produit.quantite) {
+                        alert(`Saisissez un nombre entre 1 et ${produit.quantite - 1}.`);
+                        return;
+                    }
+                    produit.quantite -= nombre;
+                    commande.push({ ...produit, quantite: nombre, decoupe: null });
+                    afficherRecapitulatif();
+                });
+                actions.append(partager);
+            }
+        }
 
         const btnStatut = document.createElement("button");
         btnStatut.type = "button";
@@ -378,6 +435,12 @@ if (corrigerBtn) {
     });
 }
 
+if (jourHabituelEl) {
+    jourHabituelEl.addEventListener("change", () => {
+        if (categorieActuelle) afficherProduits(categorieActuelle);
+    });
+}
+
 // Boutons fermer / annuler
 const fermerBtn = document.getElementById("fermer-caisse");
 if (fermerBtn) fermerBtn.addEventListener("click", fermerCaisse);
@@ -404,6 +467,19 @@ if (enregistrerBtn) {
             alert("Ajoutez au moins un produit.");
             return;
         }
+
+        const painSansDecoupe = commande.find(p => exigeDecoupe(p.nom) && !["coupe", "nc"].includes(p.decoupe));
+        if (painSansDecoupe) {
+            alert(`Précisez Coupé ou NC pour ${painSansDecoupe.nom.trim()}.`);
+            return;
+        }
+
+        const { contexte, cleDate, jour } = contexteDisponibilite();
+        const courant = chargerEtat();
+        const erreur = modeHabituel
+            ? verifierHabituelle(courant, commande, jour, contexte)
+            : verifierCommande(courant, commande, cleDate, contexte);
+        if (erreur) { alert(erreur); afficherRecapitulatif(); return; }
 
         const h = heureHEl ? heureHEl.value : "";
         const m = heureMEl ? heureMEl.value : "00";
@@ -475,6 +551,36 @@ if (enregistrerBtn) {
     });
 }
 
+const supprimerBtn = document.getElementById("supprimer-commande");
+if (supprimerBtn) {
+    supprimerBtn.addEventListener("click", () => {
+        const contexte = lireContexteCaisse();
+        if (!contexte || !["modifier-jour", "modifier-habituelle"].includes(contexte.mode)) return;
+        const etat = chargerEtat();
+        const habituelle = contexte.mode === "modifier-habituelle";
+        const liste = habituelle
+            ? etat.commandesHabituelles
+            : etat.commandesParJour[contexte.cleDate];
+        const index = habituelle ? contexte.indexHabituelle : contexte.indexCommande;
+        const originale = contexte.commandeExistante;
+        const cible = liste?.[index];
+        if (!cible || !originale
+            || (habituelle && cible.idHabituelle !== originale.idHabituelle)
+            || (!habituelle && cible.ordre !== originale.ordre)) {
+            alert("Cette commande a changé ou n’existe plus. Revenez au carnet.");
+            return;
+        }
+        const question = habituelle
+            ? `Supprimer définitivement la commande habituelle de ${cible.nom} pour toutes ses répétitions ?`
+            : `Supprimer définitivement la commande de ${cible.nom} ?`;
+        if (!confirm(question)) return;
+        liste.splice(index, 1);
+        sauvegarderEtat(etat);
+        effacerContexteCaisse();
+        revenirVersPage();
+    });
+}
+
 // Initialisation automatique quand caisse.js est chargé sur caisse.html
 function initialiserPageCaisse() {
     if (!caisse || application) return;
@@ -485,6 +591,10 @@ function initialiserPageCaisse() {
     pageRetour = contexte?.retourUrl || (modeHabituel ? "habituelles.html" : "index.html");
 
     const commandeExistante = contexte?.commandeExistante || null;
+    if (supprimerBtn) {
+        supprimerBtn.hidden = !commandeExistante || !["modifier-jour", "modifier-habituelle"].includes(contexte?.mode);
+        supprimerBtn.textContent = modeHabituel ? "Supprimer la commande habituelle" : "Supprimer la commande";
+    }
     commande = commandeExistante?.produits
         ? commandeExistante.produits.map(produit => ({ ...produit }))
         : [];

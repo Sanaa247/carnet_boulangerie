@@ -19,10 +19,23 @@
     margin-top: 16px;
 }
 
-.inventaire-ligne {
+#liste-inventaire .inventaire-ligne {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    gap: 6px;
+    color: #000;
+    opacity: 1;
+    font-weight: 600;
+}
+
+#liste-inventaire .inventaire-ligne > * {
+    color: #000;
+}
+
+#liste-inventaire .inventaire-ligne strong {
+    flex-shrink: 0;
+    font-weight: 700;
 }
 
 /* Actions sur les commandes habituelles */

@@ -209,3 +209,19 @@
         max-width: none;
     }
 }
+
+.produits button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-supprimer-commande {
+    background: #a92323;
+    color: white;
+    border: 1px solid #a92323;
+}
+.btn-supprimer-commande[hidden] { display: none; }
+
+.recap-decoupe { display: flex; flex-wrap: wrap; gap: 8px; }
+.recap-decoupe label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.recap-decoupe input { accent-color: #704a32; }

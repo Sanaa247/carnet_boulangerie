@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des produits - Carnet de commandes</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/carnet.css">
+    <link rel="stylesheet" href="css/sous-page.css">
+    <link rel="stylesheet" href="css/produits.css">
+</head>
+<body>
+    <section class="sous-page" aria-label="Gestion des produits">
+        <header class="caisse-header">
+            <h1>Gestion des produits</h1>
+            <a class="btn-lien" href="index.html">Retour au carnet</a>
+        </header>
+        <div class="sous-page-contenu">
+            <p>Définissez les jours indisponibles et les quantités maximales par journée.</p>
+            <label>Rechercher un produit
+                <input id="recherche-produit" type="search" placeholder="Nom du produit">
+            </label>
+            <fieldset>
+                <legend>Produits concernés</legend>
+                <button id="tout-selectionner" type="button">Sélectionner les résultats</button>
+                <button id="tout-deselectionner" type="button">Tout désélectionner</button>
+                <p id="nombre-selectionnes" role="status"></p>
+                <div id="choix-produit"></div>
+            </fieldset>
+            <form id="form-regle" class="regle-form">
+                <h2 id="titre-regle">Ajouter une règle</h2>
+                <label>Répétition
+                    <select id="type-regle">
+                        <option value="hebdomadaire">Chaque semaine</option>
+                        <option value="date">Date ou période précise</option>
+                    </select>
+                </label>
+                <fieldset id="jours-regle">
+                    <legend>Jours concernés</legend>
+                    <div id="cases-jours"></div>
+                </fieldset>
+                <div id="dates-regle" hidden>
+                    <label>Du <input id="date-debut" type="date"></label>
+                    <label>Au <input id="date-fin" type="date"></label>
+                    <button id="weekend" type="button">Ce week-end</button>
+                    <button id="demain" type="button">Demain</button>
+                </div>
+                <label id="option-jours-autorises" class="case-regle"><input id="jours-autorises" type="checkbox"> Autoriser uniquement les jours cochés</label>
+                <label class="case-regle"><input id="indisponible" type="checkbox"> Produit indisponible</label>
+                <label id="portee-regle">Appliquer la limite
+                    <select id="portee-limite">
+                        <option value="jour">À chaque jour</option>
+                        <option value="periode">À toute la période, quantité totale</option>
+                    </select>
+                </label>
+                <label><span id="libelle-maximum">Quantité maximale par jour</span>
+                    <input id="maximum" type="number" min="0" step="1" placeholder="Illimitée">
+                </label>
+                <p>Une règle datée est prioritaire sur une règle hebdomadaire. Pour une limite totale, les commandes de tous les jours de la période sont additionnées.</p>
+                <button class="primary" type="submit">Enregistrer la règle</button>
+                <button id="annuler-regle" type="button" hidden>Annuler la modification</button>
+                <p id="message-regle" role="status"></p>
+            </form>
+            <h2>Toutes les restrictions enregistrées</h2>
+            <div id="liste-regles" class="lines"></div>
+        </div>
+    </section>
+    <script type="module" src="js/produits.js"></script>
+</body>
+</html>

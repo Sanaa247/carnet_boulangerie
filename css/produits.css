@@ -1,0 +1,30 @@
+.sous-page label { display: block; margin: 12px 0; }
+.sous-page input:not([type="checkbox"]), .sous-page select {
+    display: block;
+    padding: 9px;
+    max-width: 100%;
+    margin-top: 5px;
+}
+.regle-form { border: 1px solid #ccc; border-radius: 12px; padding: 16px; margin: 20px 0; }
+#cases-jours { display: flex; flex-wrap: wrap; gap: 12px; }
+#cases-jours label, .sous-page .case-regle { display: flex; align-items: center; gap: 6px; }
+[hidden] { display: none !important; }
+.regle-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.regle-actions { display: flex; gap: 8px; }
+#choix-produit { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; max-height: 360px; overflow: auto; }
+#choix-produit label { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+#choix-produit fieldset { min-width: 0; }
+
+#liste-regles .regle-ligne > span { color: #241a13; }
+#liste-regles .regle-ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+#liste-regles .regle-ligne > span { overflow-wrap: anywhere; }
+#liste-regles .regle-actions {
+    justify-self: end;
+    flex-wrap: nowrap;
+}
+#liste-regles .regle-actions button { white-space: nowrap; }
