@@ -1,4 +1,4 @@
-// État partagé entre les pages HTML (sessionStorage)
+// État partagé entre les pages HTML du carnet
 
 const CLE_ETAT = "carnet_boulangerie_etat_v1";
 const CLE_CONTEXTE_CAISSE = "carnet_boulangerie_caisse_v1";
@@ -46,7 +46,12 @@ export function chargerEtat() {
     };
 
     try {
-        const brut = sessionStorage.getItem(CLE_ETAT);
+        let brut = localStorage.getItem(CLE_ETAT);
+        if (!brut) {
+            // Récupérer les commandes des anciennes sessions encore ouvertes.
+            brut = sessionStorage.getItem(CLE_ETAT);
+            if (brut) localStorage.setItem(CLE_ETAT, brut);
+        }
         if (!brut) return defaut;
         const parsed = JSON.parse(brut);
         return {
@@ -63,7 +68,7 @@ export function chargerEtat() {
 }
 
 export function sauvegarderEtat(etat) {
-    sessionStorage.setItem(CLE_ETAT, JSON.stringify(etat));
+    localStorage.setItem(CLE_ETAT, JSON.stringify(etat));
 }
 
 export function definirContexteCaisse(contexte) {

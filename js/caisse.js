@@ -1,3 +1,10 @@
+import {
+    chargerEtat,
+    sauvegarderEtat,
+    lireContexteCaisse,
+    effacerContexteCaisse
+} from "./store.js";
+
 // Interface de caisse
 
 const caisse = document.getElementById("caisse");
@@ -26,7 +33,6 @@ const modalMisDeCoteEl = document.getElementById("modal-mis-de-cote");
 const modalChezSebEl = document.getElementById("modal-chez-seb");
 const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
 
-const CLE_SESSION_CAISSE = "caisse_commande_en_cours";
 
 let produitEnCoursStatut = null;
 
@@ -205,7 +211,7 @@ function fermerCaisse() {
         if (!confirmation) return;
     }
 
-    sessionStorage.removeItem(CLE_SESSION_CAISSE);
+    effacerContexteCaisse();
     revenirVersPage();
 }
 
@@ -421,15 +427,48 @@ if (enregistrerBtn) {
 
         if (enregistrerCommande) {
             enregistrerCommande(donnees);
-        } else if (!application) {
-            sessionStorage.setItem(
-                "caisse_commande_enregistree",
-                JSON.stringify({
-                    donnees,
-                    habituelle: modeHabituel
-                })
-            );
-            sessionStorage.removeItem(CLE_SESSION_CAISSE);
+        } else {
+            const contexte = lireContexteCaisse();
+            const etat = chargerEtat();
+
+            if (contexte?.mode === "ajouter-habituelle") {
+                donnees.estHabituelle = true;
+                donnees.idHabituelle = etat.compteurIdHabituel++;
+                etat.commandesHabituelles.push(donnees);
+            } else if (contexte?.mode === "modifier-habituelle") {
+                const index = contexte.indexHabituelle;
+                const ancienne = etat.commandesHabituelles[index];
+                if (!ancienne) {
+                    alert("Cette commande habituelle est introuvable.");
+                    return;
+                }
+                etat.commandesHabituelles[index] = {
+                    ...ancienne,
+                    ...donnees,
+                    ordre: ancienne.ordre,
+                    estHabituelle: true
+                };
+            } else if (contexte?.mode === "ajouter-jour" || contexte?.mode === "modifier-jour") {
+                const cleDate = contexte.cleDate || etat.dateCle;
+                const liste = etat.commandesParJour[cleDate] ||= [];
+                if (contexte.mode === "modifier-jour") {
+                    const index = contexte.indexCommande;
+                    if (!liste[index]) {
+                        alert("Cette commande est introuvable.");
+                        return;
+                    }
+                    liste[index] = { ...liste[index], ...donnees, ordre: liste[index].ordre };
+                } else {
+                    liste.push(donnees);
+                }
+                etat.dateCle = cleDate;
+            } else {
+                alert("Ouvrez une nouvelle commande depuis le carnet.");
+                return;
+            }
+
+            sauvegarderEtat(etat);
+            effacerContexteCaisse();
         }
 
         revenirVersPage();
@@ -440,19 +479,10 @@ if (enregistrerBtn) {
 function initialiserPageCaisse() {
     if (!caisse || application) return;
 
-    const raw = sessionStorage.getItem(CLE_SESSION_CAISSE);
-    let contexte = null;
-
-    if (raw) {
-        try {
-            contexte = JSON.parse(raw);
-        } catch {
-            contexte = null;
-        }
-    }
+    const contexte = lireContexteCaisse();
 
     modeHabituel = Boolean(contexte?.habituelle);
-    pageRetour = contexte?.retour || (modeHabituel ? "habituelle.html" : "index.html");
+    pageRetour = contexte?.retourUrl || (modeHabituel ? "habituelles.html" : "index.html");
 
     const commandeExistante = contexte?.commandeExistante || null;
     commande = commandeExistante?.produits
