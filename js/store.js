@@ -47,6 +47,7 @@ export function chargerEtat() {
         commandesHabituelles: [],
         annulationsHabituelles: {},
         paiementsHabituelles: {},
+        emballagesParJour: {},
         reglesProduits: [],
         compteurIdHabituel: 1
     };
@@ -72,6 +73,7 @@ export function chargerEtat() {
             commandesHabituelles: parsed.commandesHabituelles || [],
             annulationsHabituelles: parsed.annulationsHabituelles || {},
             paiementsHabituelles: parsed.paiementsHabituelles || {},
+            emballagesParJour: parsed.emballagesParJour || {},
             reglesProduits: reglesActives,
             compteurIdHabituel: parsed.compteurIdHabituel || 1
         };

@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { cleEmballage, estEmballe, definirEmballage } from "../js/emballage.js";
+
+const etat = {};
+const commande = { ordre: 123 };
+const croissants = { nom: "Croissant", quantite: 6 };
+const chocolat = { nom: "Pain au chocolat", quantite: 6 };
+const cle = cleEmballage(commande, 0, croissants, 0);
+const autre = cleEmballage(commande, 0, chocolat, 1);
+definirEmballage(etat, "2026-12-31", cle, true);
+assert.equal(estEmballe(etat, "2026-12-31", cle), true);
+assert.equal(estEmballe(etat, "2026-12-31", autre), false);
+assert.equal(estEmballe(etat, "2027-01-01", cle), false);
+assert.equal(estEmballe(JSON.parse(JSON.stringify(etat)), "2026-12-31", cle), true);
+assert.notEqual(cle, cleEmballage(commande, 0, { ...croissants, quantite: 7 }, 0));
+const habituelle = { estHabituelle: true, idHabituelle: 4 };
+const habituelleCle = cleEmballage(habituelle, null, croissants, 0);
+definirEmballage(etat, "2026-12-31", habituelleCle, true);
+assert.equal(estEmballe(etat, "2027-01-07", habituelleCle), false);
+definirEmballage(etat, "2026-12-31", cle, false);
+assert.equal(estEmballe(etat, "2026-12-31", cle), false);
+assert.equal(estEmballe(etat, "2026-12-31", habituelleCle), true);
+console.log("Emballages : tests réussis.");

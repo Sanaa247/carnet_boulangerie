@@ -1,12 +1,13 @@
 import { nomProduitAffiche } from "./produits-pain.js";
 import { verifierCommande } from "./rules.js";
+import { cleEmballage, estEmballe, definirEmballage } from "./emballage.js?v=emballage1";
 import {
     chargerEtat,
     sauvegarderEtat,
     definirContexteCaisse,
     formatDate,
     obtenirCleDate
-} from "./store.js";
+} from "./store.js?v=emballage1";
 
 const dateEl = document.getElementById("date");
 const statusEl = document.getElementById("status");
@@ -136,13 +137,52 @@ export function afficherJour(date) {
         const details = document.createElement("div");
         details.className = "commande-details";
 
-        commande.produits.forEach(produit => {
-            const element = document.createElement("div");
+        const clesEmballage = commande.produits.map((produit, index) =>
+            cleEmballage(commande, indexNormal, produit, index));
+        if (!estAnnulee && clesEmballage.length &&
+            clesEmballage.every(cle => estEmballe(etat, cleDate, cle))) {
+            const termine = document.createElement("div");
+            termine.className = "commande-terminee";
+            termine.textContent = "Commande terminée";
+            client.append(termine);
+        }
+
+        commande.produits.forEach((produit, indexProduit) => {
+            const cle = clesEmballage[indexProduit];
+            const emballe = estEmballe(etat, cleDate, cle);
+            const element = document.createElement("button");
+            element.type = "button";
             element.className = "commande-produit";
+            element.classList.toggle("est-emballe", emballe);
+            element.setAttribute("aria-pressed", String(emballe));
+            element.disabled = Boolean(estAnnulee);
+            element.title = emballe ? "Produit emballé" : "Marquer comme emballé";
+            element.addEventListener("click", () => {
+                const courant = chargerEtat();
+                const dejaEmballe = estEmballe(courant, cleDate, cle);
+                if (dejaEmballe && !window.confirm(
+                    `Confirmez-vous que les ${produit.quantite} × ${nomProduitAffiche(produit)} ne sont plus marqués comme emballés ?`
+                )) return;
+                definirEmballage(courant, cleDate, cle, !dejaEmballe);
+                sauvegarderEtat(courant);
+                afficherJour(dateCourante);
+                const position = [...page.querySelectorAll(".commande-ligne")]
+                    .findIndex(l => l.dataset.emballageCommande === JSON.stringify(
+                        commande.estHabituelle ? ["habituelle", commande.idHabituelle] : ["jour", commande.ordre ?? indexNormal]
+                    ));
+                if (position >= 0) page.querySelectorAll(".commande-ligne")[position]
+                    .querySelectorAll(".commande-produit")[indexProduit]?.focus();
+            });
 
             const texte = document.createElement("span");
             texte.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
             element.append(texte);
+            if (emballe) {
+                const statut = document.createElement("span");
+                statut.className = "statut-emballage";
+                statut.textContent = "Emballé";
+                element.append(statut);
+            }
 
             if (produit.misDeCote) {
                 const point = document.createElement("span");
@@ -226,6 +266,8 @@ export function afficherJour(date) {
             ligne.append(client, details, modifier);
         }
 
+        ligne.dataset.emballageCommande = JSON.stringify(commande.estHabituelle
+            ? ["habituelle", commande.idHabituelle] : ["jour", commande.ordre ?? indexNormal]);
         liste.append(ligne);
     });
 

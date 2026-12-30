@@ -197,6 +197,37 @@
     overflow-wrap: anywhere;
 }
 
+button.commande-produit {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 34px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--brun);
+    text-align: left;
+}
+
+button.commande-produit:not(:disabled):hover {
+    border-color: var(--bordure);
+}
+
+button.commande-produit.est-emballe {
+    background: #eaff00;
+    border-color: #b7c500;
+    color: #242800;
+}
+
+.statut-emballage, .commande-terminee {
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.commande-terminee {
+    color: #386414;
+}
+
 .commande-commentaire {
     font-size: 0.8rem;
     font-style: italic;
