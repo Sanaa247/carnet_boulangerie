@@ -46,7 +46,7 @@ export const catalogue = {
         "Mini mousse choco passion", "Mini mousse rubis", "Mini mousse Gianduja", 
         "Mini merveilleux", "Mini tartelette fruits",
         "Mini cygne", "Mini citron", "Mini javanais", "Mini moka",
-        "Mini chou CP", "Mini chou CF", "Mini éclair vanille", "Mini éclair chocolat", "Mini éclair moka"
+        "Mini chou CP", "Mini chou CF", "Mini éclair"
     ],
     "Grands gâteaux": [
         "4P mousse 3choco", "4P mousse Alizée", "4P mousse ♡Bretagne", 
@@ -81,10 +81,12 @@ export const catalogue = {
         "Suisse", "Tortillon", "Donut nature", "Donut chocolat",
         "Boule de Berlin", "Glacé", "Carré confiture", "Frangipane nature",
         "Frangipane poire", "Maton", "Anglaise", "Cornet crème",
-        "Muffin", "Cookie", "Gosette abricot feuilleté", "Gosette pomme feuilleté",
-        "Gosette cerise feuilleté","Gosette abricot levée",
-        "Gosette pomme levée", "Gosette cerise levée",
-        "Éclair vanille", "Éclair chocolat", "Éclair moka"
+        "Muffin", "Cookie",
+        "Gosette levée", "Gosette feuilletée", "Éclair"
+    ],
+    "Gâteaux d’anniversaire": [
+        "Gâteau crème au beurre", "Gâteau crème fraîche fruits", "Gâteau Sacher",
+        "Gâteau javanais", "Gâteau Saint-Honoré", "Éclair géant", "Glace"
     ],
     "Noël": [
         "Cougnou mini nature", "Cougnou mini S/CH", "Cougnou mini S/R", "Cougnou mini sucre",

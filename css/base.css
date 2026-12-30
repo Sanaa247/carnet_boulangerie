@@ -10,6 +10,10 @@
     --rose-clair: #F0DFDA;
     --brun: #523928;
     --brun-doux: #60483F;
+    --couleur-mis-de-cote: #FF5F1F;
+    --bordure-mis-de-cote: #C44918;
+    --couleur-chez-seb: #39FF14;
+    --bordure-chez-seb: #20B800;
 }
 
 /* Apparence générale */
@@ -72,12 +76,13 @@ button.primary {
 }
 
 .point-jaune {
-    background: #eaff00;
-    border: 1px solid #b4c000;
+    background: var(--couleur-mis-de-cote);
+    border: 1px solid var(--bordure-mis-de-cote);
 }
 
 .point-vert {
-    background: #39ff14;
+    background: var(--couleur-chez-seb);
+    border: 1px solid var(--bordure-chez-seb);
     border: 1px solid #20b800;
 }
 
@@ -96,6 +101,47 @@ button.primary {
 .option-statut input {
     cursor: pointer;
     accent-color: var(--bordeaux);
+}
+
+#modal-mis-de-cote {
+    --statut-couleur: var(--couleur-mis-de-cote);
+    --statut-bordure: var(--bordure-mis-de-cote);
+}
+
+#modal-chez-seb {
+    --statut-couleur: var(--couleur-chez-seb);
+    --statut-bordure: var(--bordure-chez-seb);
+}
+
+#modal-mis-de-cote, #modal-chez-seb {
+    accent-color: var(--statut-couleur);
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--statut-bordure);
+    border-radius: 3px;
+    background: var(--ivoire);
+}
+
+#modal-mis-de-cote:checked, #modal-chez-seb:checked {
+    background: var(--statut-couleur);
+}
+
+#modal-mis-de-cote:checked::after, #modal-chez-seb:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+#modal-mis-de-cote:focus-visible, #modal-chez-seb:focus-visible {
+    outline: 2px solid var(--statut-bordure);
+    outline-offset: 2px;
 }
 
 /* Petite fenêtre modale pour Mis de côté / Noté chez Seb */

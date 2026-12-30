@@ -1,4 +1,4 @@
-import { nomProduitAffiche } from "./produits-pain.js";
+import { grouperInventaire } from "./inventaire-groupes.js";
 import { chargerEtat, formatDate, dateDepuisCle } from "./store.js";
 
 const inventaireDateEl = document.getElementById("inventaire-date");
@@ -19,17 +19,8 @@ function afficherInventaire() {
         c => c.jourSemaine === jourSemaine && !annulees.includes(c.idHabituelle)
     );
 
-    const totaux = {};
-    [...habituellesActives, ...commandesNormales].forEach(commande => {
-        commande.produits.forEach(produit => {
-            const nom = nomProduitAffiche(produit);
-            if (!totaux[nom]) totaux[nom] = 0;
-            totaux[nom] += produit.quantite;
-        });
-    });
-
-    const nomsProduits = Object.keys(totaux);
-    if (nomsProduits.length === 0) {
+    const groupes = grouperInventaire([...habituellesActives, ...commandesNormales]);
+    if (groupes.length === 0) {
         const vide = document.createElement("div");
         vide.className = "row";
         vide.textContent = "Aucun produit commandé pour cette journée.";
@@ -37,19 +28,23 @@ function afficherInventaire() {
         return;
     }
 
-    nomsProduits.sort((a, b) => a.localeCompare(b, "fr"));
-    nomsProduits.forEach(nom => {
-        const ligne = document.createElement("div");
-        ligne.className = "row inventaire-ligne";
-
-        const label = document.createElement("span");
-        label.textContent = nom;
-
-        const qte = document.createElement("strong");
-        qte.textContent = totaux[nom];
-
-        ligne.append(label, qte);
-        listeInventaireEl.append(ligne);
+    groupes.forEach(({ categorie, produits }) => {
+        const section = document.createElement("section");
+        section.className = "habituelles-jour";
+        const titre = document.createElement("h2");
+        titre.textContent = categorie;
+        section.append(titre);
+        produits.forEach(([nom, quantite]) => {
+            const ligne = document.createElement("div");
+            ligne.className = "row inventaire-ligne";
+            const label = document.createElement("span");
+            label.textContent = nom;
+            const qte = document.createElement("strong");
+            qte.textContent = quantite;
+            ligne.append(label, qte);
+            section.append(ligne);
+        });
+        listeInventaireEl.append(section);
     });
 }
 

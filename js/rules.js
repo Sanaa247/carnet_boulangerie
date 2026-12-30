@@ -1,4 +1,5 @@
 import { dateDepuisCle, obtenirCleDate } from "./store.js";
+import { nomPourDisponibilite } from "./noms-variantes.js";
 
 // Une règle datée prime sur une règle hebdomadaire. À priorité égale,
 // la dernière règle enregistrée s'applique.
@@ -30,7 +31,7 @@ export function quantiteReservee(etat, nom, cleDate, exclusion = {}) {
         && !(exclusion.mode === "modifier-habituelle" && exclusion.idHabituelle !== undefined && c.idHabituelle === exclusion.idHabituelle)
     );
     return [...normales, ...habituelles].reduce((total, commande) =>
-        total + (commande.produits || []).filter(p => p.nom === nom)
+        total + (commande.produits || []).filter(p => nomPourDisponibilite(p) === nom)
             .reduce((somme, p) => somme + Number(p.quantite || 0), 0), 0);
 }
 
@@ -44,7 +45,7 @@ function occurrencesJour(debut, fin, jour) {
 
 export function quantiteSurPeriode(etat, nom, debut, fin, exclusion = {}) {
     const totalProduit = commande => (commande.produits || []).reduce(
-        (total, p) => total + (p.nom === nom ? Number(p.quantite || 0) : 0), 0
+        (total, p) => total + (nomPourDisponibilite(p) === nom ? Number(p.quantite || 0) : 0), 0
     );
     let total = 0;
     for (const [cle, commandes] of Object.entries(etat.commandesParJour || {})) {
@@ -79,7 +80,10 @@ export function disponibilite(etat, nom, cleDate, exclusion = {}) {
 
 export function verifierCommande(etat, produits, cleDate, exclusion = {}) {
     const totaux = new Map();
-    for (const produit of produits) totaux.set(produit.nom, (totaux.get(produit.nom) || 0) + produit.quantite);
+    for (const produit of produits) {
+        const nom = nomPourDisponibilite(produit);
+        totaux.set(nom, (totaux.get(nom) || 0) + produit.quantite);
+    }
     for (const [nom, quantite] of totaux) {
         const { restant } = disponibilite(etat, nom, cleDate, exclusion);
         if (quantite > restant) return ` ${nom} : ${restant} disponible(s) pour cette date.`.trim();
@@ -128,10 +132,10 @@ export function verifierHabituelle(etat, produits, jour, exclusion = {}, aujourd
     for (const cle of datesPourHabituelle(etat, jour, aujourdHui)) {
         const erreur = verifierCommande(etat, produits, cle, exclusion);
         if (erreur) return `${erreur} (Commande habituelle, ${cle}.)`;
-        for (const nom of new Set(produits.map(p => p.nom))) {
+        for (const nom of new Set(produits.map(nomPourDisponibilite))) {
             const regle = reglePourDate(etat, nom, cle);
             if (regle?.type !== "date" || regle.portee !== "periode" || regle.maximum == null) continue;
-            const quantite = produits.filter(p => p.nom === nom).reduce((s, p) => s + p.quantite, 0);
+            const quantite = produits.filter(p => nomPourDisponibilite(p) === nom).reduce((s, p) => s + p.quantite, 0);
             const reserve = quantiteSurPeriode(etat, nom, regle.debut, regle.fin, exclusion);
             if (reserve + quantite * occurrencesJour(regle.debut, regle.fin, jour) > regle.maximum) {
                 return `${nom} : la commande habituelle dépasse la limite totale de la période.`;
