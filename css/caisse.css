@@ -225,6 +225,8 @@
 .recap-decoupe { display: flex; flex-wrap: wrap; gap: 8px; }
 .recap-decoupe label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .recap-decoupe input { accent-color: var(--bordeaux); }
+.recap-decoupe input[type="range"] { width: 160px; cursor: pointer; }
+.nombre-personnes-autre { width: 7em; }
 
 .categories button:hover, .produits button:not(:disabled):hover,
 .clavier-touches button:hover {

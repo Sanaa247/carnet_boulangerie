@@ -1,4 +1,5 @@
 import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js";
+import { optionsProduit, optionsManquantes } from "./options-produits.js";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -49,6 +50,25 @@ let elementRetour = application;
 let modeHabituel = false;
 let pageRetour = "index.html";
 
+// Regrouper uniquement les lignes complètes dont toutes les options sont identiques.
+function fusionnerLignes(produit) {
+    if (optionsManquantes(produit) || (exigeDecoupe(produit.nom) && !produit.decoupe)) return;
+    const identique = commande.find(p => p !== produit && p.nom === produit.nom
+        && (p.gout || null) === (produit.gout || null)
+        && (p.parts || null) === (produit.parts || null)
+        && (p.decoupe || null) === (produit.decoupe || null)
+        && Boolean(p.sf) === Boolean(produit.sf)
+        && Boolean(p.ha) === Boolean(produit.ha)
+        && Boolean(p.misDeCote) === Boolean(produit.misDeCote)
+        && Boolean(p.chezSeb) === Boolean(produit.chezSeb));
+    if (identique) {
+        identique.quantite += produit.quantite;
+        commande = commande.filter(p => p !== produit);
+        return true;
+    }
+    return false;
+}
+
 // N'autoriser que les chiffres dans le téléphone
 if (telEl) {
     telEl.addEventListener("input", () => {
@@ -83,6 +103,7 @@ if (modalStatutValiderBtn) {
         if (produitEnCoursStatut) {
             produitEnCoursStatut.misDeCote = modalMisDeCoteEl ? modalMisDeCoteEl.checked : false;
             produitEnCoursStatut.chezSeb = modalChezSebEl ? modalChezSebEl.checked : false;
+            fusionnerLignes(produitEnCoursStatut);
             produitEnCoursStatut = null;
             afficherRecapitulatif();
         }
@@ -211,7 +232,7 @@ function restantPour(nom, etat = null) {
     const restant = modeHabituel
         ? restantHabituelle(courant, nom, jour, contexte)
         : disponibilite(courant, nom, cleDate, contexte).restant;
-    return restant - (commande.find(p => p.nom === nom)?.quantite || 0);
+    return restant - commande.filter(p => p.nom === nom).reduce((total, p) => total + p.quantite, 0);
 }
 
 function afficherCategories() {
@@ -273,8 +294,11 @@ function ajouterProduit(nom) {
         return;
     }
 
+    const options = optionsProduit(nom);
     const produitExistant = commande.find(produit =>
         produit.nom === nom && (!exigeDecoupe(nom) || !produit.decoupe)
+        && (!options.gouts.length || !produit.gout) && (!options.parts || !produit.parts)
+        && !produit.sf && !produit.ha
     );
 
     if (produitExistant) {
@@ -282,6 +306,7 @@ function ajouterProduit(nom) {
     } else {
         commande.push({
             nom: nom,
+            categorie: categorieActuelle,
             quantite: quantite,
             misDeCote: false,
             chezSeb: false
@@ -333,6 +358,132 @@ function afficherRecapitulatif() {
 
         const actions = document.createElement("div");
         actions.className = "recap-actions";
+
+        const options = optionsProduit(produit.nom);
+        const reglages = document.createElement("div");
+        reglages.className = "recap-decoupe";
+        const ajouterSelect = (libelle, valeurs, valeur, enregistrer) => {
+            const label = document.createElement("label");
+            label.append(libelle + " ");
+            const select = document.createElement("select");
+            const vide = document.createElement("option");
+            vide.value = "";
+            vide.textContent = "Choisir";
+            select.append(vide);
+            for (const valeur of valeurs) {
+                const option = document.createElement("option");
+                option.value = String(valeur);
+                option.textContent = String(valeur);
+                select.append(option);
+            }
+            select.value = valeur == null ? "" : String(valeur);
+            select.addEventListener("change", () => {
+                enregistrer(select.value);
+                fusionnerLignes(produit);
+                afficherRecapitulatif();
+            });
+            label.append(select);
+            reglages.append(label);
+        };
+        if (options.gouts.length) {
+            ajouterSelect("Goût", options.gouts, produit.gout, valeur => { produit.gout = valeur || null; });
+        }
+        if (Array.isArray(options.parts)) {
+            ajouterSelect("Personnes", options.parts, produit.parts, valeur => {
+                produit.parts = valeur ? Number(valeur) : null;
+            });
+        } else if (options.parts) {
+            const minimum = options.parts.minimum;
+            const valeurs = Array.from({ length: (16 - minimum) / 2 + 1 }, (_, i) => minimum + i * 2);
+            const label = document.createElement("label");
+            label.append("Personnes ");
+            const select = document.createElement("select");
+            const ajouterOption = (valeur, libelle) => {
+                const option = document.createElement("option");
+                option.value = valeur;
+                option.textContent = libelle;
+                select.append(option);
+            };
+            ajouterOption("", "Choisir");
+            valeurs.forEach(n => ajouterOption(String(n), String(n)));
+            ajouterOption("autre", "Autre");
+            const estAutre = produit.parts != null && !valeurs.includes(produit.parts);
+            select.value = estAutre ? "autre" : produit.parts == null ? "" : String(produit.parts);
+            const nombre = document.createElement("input");
+            nombre.type = "number";
+            nombre.className = "nombre-personnes-autre";
+            nombre.min = String(minimum);
+            nombre.step = "2";
+            nombre.placeholder = "Nombre pair";
+            nombre.setAttribute("aria-label", "Nombre de personnes pour " + produit.nom);
+            nombre.hidden = !estAutre;
+            if (estAutre) nombre.value = String(produit.parts);
+            const enregistrerNombre = () => {
+                const n = Number(nombre.value);
+                produit.parts = nombre.value && Number.isSafeInteger(n) && n >= minimum && n % 2 === 0 ? n : null;
+                nombre.setCustomValidity(produit.parts == null ? `Choisissez un nombre pair à partir de ${minimum}.` : "");
+                texte.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
+            };
+            nombre.addEventListener("input", enregistrerNombre);
+            nombre.addEventListener("change", () => {
+                enregistrerNombre();
+                if (produit.parts != null && fusionnerLignes(produit)) {
+                    afficherRecapitulatif();
+                }
+            });
+            select.addEventListener("change", () => {
+                if (select.value === "autre") {
+                    produit.parts = null;
+                    nombre.hidden = false;
+                    nombre.value = "";
+                    nombre.focus();
+                    texte.textContent = `${produit.quantite} × ${nomProduitAffiche(produit)}`;
+                    return;
+                }
+                produit.parts = select.value ? Number(select.value) : null;
+                fusionnerLignes(produit);
+                afficherRecapitulatif();
+            });
+            label.append(select);
+            reglages.append(label, nombre);
+        }
+        for (const [actif, cle, libelle, description] of [
+            [options.sf, "sf", "SF", "Sachet fraîcheur"],
+            [options.ha, "ha", "HA", "Plaquette heureux anniversaire"]
+        ]) {
+            if (!actif) continue;
+            const label = document.createElement("label");
+            label.title = description;
+            const caseChoix = document.createElement("input");
+            caseChoix.type = "checkbox";
+            caseChoix.checked = Boolean(produit[cle]);
+            caseChoix.addEventListener("change", () => {
+                produit[cle] = caseChoix.checked;
+                fusionnerLignes(produit);
+                afficherRecapitulatif();
+            });
+            label.append(caseChoix, libelle);
+            reglages.append(label);
+        }
+        if ((options.gouts.length || options.parts || options.sf || options.ha) && produit.quantite > 1) {
+            const partager = document.createElement("button");
+            partager.type = "button";
+            partager.textContent = "Partager la quantité";
+            partager.addEventListener("click", () => {
+                const saisie = prompt(`Combien de ${produit.nom.trim()} souhaitez-vous séparer ?`, "1");
+                if (saisie === null) return;
+                const nombre = Number(saisie);
+                if (!Number.isSafeInteger(nombre) || nombre < 1 || nombre >= produit.quantite) {
+                    alert(`Saisissez un nombre entre 1 et ${produit.quantite - 1}.`);
+                    return;
+                }
+                produit.quantite -= nombre;
+                commande.push({ ...produit, quantite: nombre });
+                afficherRecapitulatif();
+            });
+            reglages.append(partager);
+        }
+        if (reglages.childElementCount) actions.append(reglages);
 
         if (exigeDecoupe(produit.nom)) {
             const choix = document.createElement("div");
@@ -471,6 +622,11 @@ if (enregistrerBtn) {
         const painSansDecoupe = commande.find(p => exigeDecoupe(p.nom) && !["coupe", "nc"].includes(p.decoupe));
         if (painSansDecoupe) {
             alert(`Précisez Coupé ou NC pour ${painSansDecoupe.nom.trim()}.`);
+            return;
+        }
+        const incomplet = commande.find(p => optionsManquantes(p));
+        if (incomplet) {
+            alert(`Précisez le ${optionsManquantes(incomplet) === "goût" ? "goût" : "nombre de personnes"} pour ${incomplet.nom.trim()}.`);
             return;
         }
 
