@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Archives et PDF - Carnet de commandes</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/carnet.css?v=adaptation1">
+    <link rel="stylesheet" href="css/sous-page.css?v=adaptation1">
+    <link rel="stylesheet" href="css/rapports.css?v=selection3">
+</head>
+<body>
+    <main class="sous-page rapport">
+        <header class="caisse-header rapport-entete">
+            <h1>Archives et PDF</h1>
+            <a class="btn-lien" href="index.html">Retour au carnet</a>
+        </header>
+        <section class="sous-page-contenu outils-rapport" aria-label="Options des documents">
+            <h2>Documents du carnet</h2>
+            <div class="filtres-rapport">
+                <label>Date <input id="date-rapport" type="date"></label>
+                <label>Source
+                    <select id="source">
+                        <option value="live">Commandes actuelles</option>
+                        <option value="archive">Archive enregistrée</option>
+                    </select>
+                </label>
+            </div>
+            <div class="actions-rapport">
+                <button id="archiver" type="button">Archiver cette journée</button>
+                <button id="toutes-etiquettes" type="button">Aperçu de toutes les étiquettes</button>
+                <button id="imprimer" class="primary" type="button">Imprimer / enregistrer en PDF</button>
+                <button id="email" type="button">Préparer un brouillon texte</button>
+                <button id="exporter" type="button">Télécharger l’archive JSON</button>
+            </div>
+            <div id="bilan-automatique" class="actions-rapport">
+                <button id="apercu-bilan" type="button">Aperçu du bilan à partir de cette date</button>
+                <button id="json-complet" type="button">JSON complet</button>
+                <button id="synchroniser" type="button">Synchroniser avec le serveur</button>
+            </div>
+            <div id="outils-selection" class="actions-rapport" hidden>
+                <button id="cocher-tout" type="button">Tout sélectionner</button>
+                <button id="decocher-tout" type="button">Tout désélectionner</button>
+                <span id="nombre-selection" role="status"></span>
+            </div>
+            <p id="statut-sync" role="status"></p>
+            <p id="message" role="status"></p>
+        </section>
+        <section id="vue-bilan" class="sous-page-contenu vue-bilan" hidden>
+            <div class="actions-rapport">
+                <a id="telecharger-bilan" class="btn-lien" download="bilan.pdf">Télécharger le PDF</a>
+                <button id="fermer-bilan" type="button">Fermer l’aperçu</button>
+            </div>
+            <p id="info-bilan" role="status"></p>
+            <iframe id="pdf-bilan" title="Aperçu du bilan automatique"></iframe>
+        </section>
+        <section id="document" class="sous-page-contenu document-rapport" aria-label="Document"></section>
+        <p id="aucune-selection-impression">Aucune étiquette sélectionnée.</p>
+    </main>
+    <script type="module" src="js/rapport.js?v=selection3"></script>
+</body>
+</html>

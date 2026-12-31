@@ -1,5 +1,5 @@
-import { afficherJour } from "./ui.js?v=saveurs2";
-import { chargerEtat, sauvegarderEtat, dateDepuisCle, obtenirCleDate } from "./store.js?v=emballage1";
+import { afficherJour } from "./ui.js?v=beignet1";
+import { chargerEtat, sauvegarderEtat, dateDepuisCle, obtenirCleDate } from "./store.js";
 
 const etat = chargerEtat();
 let dateActuelle = dateDepuisCle(etat.dateCle);

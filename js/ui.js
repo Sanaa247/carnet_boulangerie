@@ -1,5 +1,6 @@
-import { nomProduitAffiche } from "./produits-pain.js?v=saveurs2";
-import { verifierCommande } from "./rules.js?v=saveurs2";
+import { ouvrirRepartition } from "./emballages-dialogue.js";
+import { nomProduitAffiche } from "./produits-pain.js?v=beignet1";
+import { verifierCommande } from "./rules.js?v=beignet1";
 import { cleEmballage, estEmballe, definirEmballage } from "./emballage.js?v=emballage1";
 import {
     chargerEtat,
@@ -7,7 +8,7 @@ import {
     definirContexteCaisse,
     formatDate,
     obtenirCleDate
-} from "./store.js?v=emballage1";
+} from "./store.js";
 
 const dateEl = document.getElementById("date");
 const statusEl = document.getElementById("status");
@@ -48,6 +49,8 @@ export function afficherJour(date) {
     const dateCourante = new Date(date);
     dateEl.textContent = formatDate.format(dateCourante);
 
+    const rapport = document.getElementById("rapport-jour");
+    if (rapport) rapport.href = "rapport.html?" + new URLSearchParams({ date: obtenirCleDate(dateCourante) });
     const lundi = dateCourante.getDay() === 1;
     statusEl.textContent = lundi ? "Fermé" : "Ouvert";
     page.replaceChildren();
@@ -132,6 +135,28 @@ export function afficherJour(date) {
             paye.className = "commande-paye";
             paye.textContent = "Payé";
             client.append(paye);
+        }
+
+        if (!estAnnulee) {
+            const actions = document.createElement("div");
+            actions.className = "commande-actions-emballage";
+            const repartir = document.createElement("button");
+            repartir.type = "button";
+            repartir.className = "commande-action";
+            repartir.textContent = "Emballages";
+            repartir.setAttribute("aria-label", "Répartir en emballages");
+            repartir.addEventListener("click", () =>
+                ouvrirRepartition(commande, indexNormal, cleDate, () => afficherJour(dateCourante)));
+            actions.append(repartir);
+            const etiquettes = document.createElement("a");
+            etiquettes.className = "commande-action";
+            etiquettes.textContent = "Étiquettes";
+            const params = new URLSearchParams({ date: cleDate, commande: JSON.stringify(
+                commande.estHabituelle ? ["habituelle", commande.idHabituelle] : ["jour", commande.ordre ?? indexNormal]
+            ), mode: "etiquettes" });
+            etiquettes.href = "rapport.html?" + params;
+            actions.append(etiquettes);
+            client.append(actions);
         }
 
         const details = document.createElement("div");
@@ -287,5 +312,4 @@ export function afficherJour(date) {
 
     liste.append(boutonAjouter);
     page.append(liste);
-    sauvegarderEtat(etat);
 }

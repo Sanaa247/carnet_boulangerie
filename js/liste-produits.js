@@ -1,4 +1,4 @@
-import { catalogue } from "./catalogue.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
 
 const categoriesParNom = new Map(
     Object.entries(catalogue).flatMap(([categorie, noms]) =>

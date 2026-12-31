@@ -1,5 +1,5 @@
-import { catalogue } from "./catalogue.js?v=saveurs2";
-import { nomsPourGestion } from "./noms-variantes.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
+import { nomsPourGestion } from "./noms-variantes.js?v=beignet1";
 import { chargerEtat, sauvegarderEtat, nomsJours, obtenirCleDate, dateDepuisCle, formatDate } from "./store.js";
 
 const el = id => document.getElementById(id);

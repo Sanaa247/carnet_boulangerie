@@ -1,4 +1,4 @@
-import { nomProduitAffiche } from "./produits-pain.js?v=saveurs2";
+import { nomProduitAffiche } from "./produits-pain.js?v=beignet1";
 import {
     chargerEtat,
     sauvegarderEtat,
