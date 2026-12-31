@@ -1,5 +1,5 @@
-import { catalogue } from "./catalogue.js?v=saveurs2";
-import { nomAvecOptions } from "./options-produits.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
+import { nomAvecOptions } from "./options-produits.js?v=beignet1";
 
 const pains = new Set([...catalogue["Pains"], ...catalogue["Pains spéciaux"]]);
 

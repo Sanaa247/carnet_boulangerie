@@ -2,6 +2,7 @@
 const variantes = new Map([
     ["Massepain alcool", { Kirsch: "Massepain alcool kirsch", Cointreau: "Massepain alcool cointreau", "Grand Marnier": "Massepain alcool Grand Marnier" }],
     ["Crumble", { "Pommes Tatin": "Crumble pommes Tatin", Poires: "Crumble poires", Myrtille: "Crumble myrtille" }],
+    ["Beignet", { Crème: "Beignet crème", Pomme: "Beignet pomme", Chocolat: "Beignet chocolat" }],
     ["Éclair", { Vanille: "Éclair vanille", Chocolat: "Éclair chocolat", Moka: "Éclair moka" }],
     ["Mini éclair", { Vanille: "Mini éclair vanille", Chocolat: "Mini éclair chocolat", Moka: "Mini éclair moka" }],
     ["Gosette levée", { Abricot: "Gosette abricot levée", Pomme: "Gosette pomme levée", Cerise: "Gosette cerise levée" }],

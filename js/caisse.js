@@ -1,5 +1,5 @@
-import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js?v=saveurs2";
-import { optionsProduit, optionsManquantes } from "./options-produits.js?v=saveurs2";
+import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js?v=beignet1";
+import { optionsProduit, optionsManquantes } from "./options-produits.js?v=beignet1";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -38,8 +38,8 @@ const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
 
 let produitEnCoursStatut = null;
 
-import { catalogue } from "./catalogue.js?v=saveurs2";
-import { disponibilite, verifierCommande, restantHabituelle, verifierHabituelle } from "./rules.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
+import { disponibilite, verifierCommande, restantHabituelle, verifierHabituelle } from "./rules.js?v=beignet1";
 
 let categorieActuelle = null;
 
@@ -600,7 +600,7 @@ if (annulerBtn) annulerBtn.addEventListener("click", fermerCaisse);
 // Enregistrer la commande
 const enregistrerBtn = document.getElementById("enregistrer-commande");
 if (enregistrerBtn) {
-    enregistrerBtn.addEventListener("click", () => {
+    enregistrerBtn.addEventListener("click", async () => {
         const nom = nomEl ? nomEl.value.trim() : "";
 
         if (!nom) {
@@ -699,7 +699,10 @@ if (enregistrerBtn) {
                 return;
             }
 
-            sauvegarderEtat(etat);
+            if (!await sauvegarderEtat(etat)) {
+                alert("La commande n’a pas pu être sauvegardée.");
+                return;
+            }
             effacerContexteCaisse();
         }
 
@@ -709,7 +712,7 @@ if (enregistrerBtn) {
 
 const supprimerBtn = document.getElementById("supprimer-commande");
 if (supprimerBtn) {
-    supprimerBtn.addEventListener("click", () => {
+    supprimerBtn.addEventListener("click", async () => {
         const contexte = lireContexteCaisse();
         if (!contexte || !["modifier-jour", "modifier-habituelle"].includes(contexte.mode)) return;
         const etat = chargerEtat();
@@ -731,7 +734,10 @@ if (supprimerBtn) {
             : `Supprimer définitivement la commande de ${cible.nom} ?`;
         if (!confirm(question)) return;
         liste.splice(index, 1);
-        sauvegarderEtat(etat);
+        if (!await sauvegarderEtat(etat)) {
+            alert("La suppression n’a pas pu être sauvegardée.");
+            return;
+        }
         effacerContexteCaisse();
         revenirVersPage();
     });

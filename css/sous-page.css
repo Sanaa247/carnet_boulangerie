@@ -250,3 +250,39 @@
     color: var(--brun-doux);
     font-size: 0.9rem;
 }
+
+.sous-page, .sous-page-contenu, .sous-page > .caisse-header {
+    min-width: 0;
+}
+
+.sous-page-contenu fieldset {
+    min-width: 0;
+}
+
+#choix-produit {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+
+#liste-regles .regle-actions {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    #liste-regles .regle-ligne {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #liste-regles .regle-actions {
+        justify-self: start;
+    }
+
+    #liste-habituelles .commande-ligne {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #liste-habituelles .commande-details {
+        border-left: 0;
+        border-top: 1px solid var(--beige);
+        padding: 8px 0 0;
+    }
+}

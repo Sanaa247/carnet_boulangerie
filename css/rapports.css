@@ -1,0 +1,200 @@
+.rapport .rapport-entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.outils-rapport {
+    display: grid;
+    gap: 16px;
+}
+
+.filtres-rapport, .actions-rapport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+
+.filtres-rapport label {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 180px;
+    min-width: 0;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.filtres-rapport input, .filtres-rapport select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+}
+
+.actions-rapport button {
+    min-height: 40px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: .9rem;
+}
+
+.document-rapport {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+
+.document-rapport article, .etiquette {
+    padding: clamp(12px, 2.5vw, 20px);
+    margin: 12px 0;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    background: var(--creme);
+}
+
+.document-rapport article h2 {
+    margin: 0 0 8px;
+}
+
+.document-rapport ul {
+    padding-left: 1.25rem;
+}
+
+.repartition-dialogue {
+    display: block;
+    width: min(600px, calc(100% - 24px));
+    max-width: 100%;
+    max-height: 85vh;
+    overflow: auto;
+    padding: clamp(14px, 3vw, 24px);
+    color: var(--brun);
+    background: var(--ivoire);
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(82, 57, 40, .15);
+}
+
+.repartition-dialogue fieldset {
+    min-width: 0;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background: var(--creme);
+}
+
+.repartition-dialogue legend {
+    color: var(--bordeaux);
+    font-weight: 700;
+}
+
+.repartition-dialogue input {
+    width: 4.5rem;
+    padding: 7px;
+}
+
+.repartition-dialogue select {
+    max-width: 100%;
+    padding: 7px;
+}
+
+.repartition-dialogue button {
+    min-height: 36px;
+    padding: 7px 12px;
+    margin: 3px;
+    font-size: .9rem;
+    border-radius: 9px;
+}
+
+.repartition-dialogue::backdrop { background: #0007; }
+
+.ligne-transfert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+}
+
+.ligne-transfert strong {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .actions-rapport > * { max-width: 100%; }
+    .actions-rapport button, .actions-rapport .btn-lien { flex: 1 1 100%; }
+}
+
+@media print {
+    .rapport .rapport-entete, .outils-rapport { display: none !important; }
+    .rapport.sous-page { margin: 0; padding: 0; max-width: none; }
+    .document-rapport { margin: 0; padding: 0; border: 0; box-shadow: none; }
+    #document article { break-inside: avoid; background: white; }
+    #document .etiquette { break-after: page; border: 0; }
+    #document .etiquette:last-child { break-after: auto; }
+}
+
+.etiquette-payee {
+    margin: 6px 0;
+    font-weight: 700;
+}
+
+.vue-bilan {
+    margin-top: 16px;
+}
+#pdf-bilan {
+    display: block;
+    width: 100%;
+    height: min(75vh, 850px);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+}
+
+.selection-etiquette {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--brun-doux);
+    font-size: .9rem;
+    margin-bottom: 10px;
+}
+.selection-etiquette input { accent-color: var(--bordeaux); }
+.etiquette-exclue { opacity: .6; }
+#imprimer:disabled { opacity: .5; cursor: not-allowed; }
+#aucune-selection-impression { display: none; }
+
+@media print {
+    .selection-etiquette, .etiquette-exclue, .avertissement-etiquettes {
+        display: none !important;
+    }
+    #document .etiquette {
+        break-after: auto !important;
+        break-before: page;
+    }
+    #document .premiere-etiquette-imprimee {
+        break-before: auto;
+    }
+}
+
+@media print {
+    .vue-bilan { display: none !important; }
+    body.sans-etiquette-selectionnee #document { display: none !important; }
+    body.sans-etiquette-selectionnee #aucune-selection-impression { display: block; }
+}
+
+.etiquette {
+    cursor: pointer;
+}
+.etiquette:not(.etiquette-exclue) {
+    border-color: var(--bordeaux);
+    box-shadow: inset 0 0 0 1px var(--bordeaux);
+}
+@media print {
+    .etiquette:not(.etiquette-exclue) {
+        border: 0;
+        box-shadow: none;
+    }
+}
