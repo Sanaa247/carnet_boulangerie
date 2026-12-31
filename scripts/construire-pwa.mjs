@@ -18,7 +18,13 @@ async function recenser(dossier) {
         else if (!entree.name.startsWith(".")) fichiers.push(nom);
     }
 }
-for (const dossier of ["css", "js", "assets"]) await recenser(dossier);
+for (const dossier of ["css", "js"]) await recenser(dossier);
+// Git ne conserve pas les dossiers vides. Les assets sont facultatifs.
+try {
+    await recenser("assets");
+} catch (e) {
+    if (e.code !== "ENOENT" || e.path !== path.join(racine, "assets")) throw e;
+}
 fichiers.sort();
 for (const nom of fichiers) {
     const destination = path.join(sortie, nom);
