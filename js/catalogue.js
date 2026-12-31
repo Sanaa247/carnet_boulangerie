@@ -83,7 +83,7 @@ export const catalogue = {
         "Frangipoire N2"
     ],
     "Aquarium": [
-        "Suisse", "Tortillon", "Donut nature", "Donut chocolat",
+        "Suisse", "Tortillon", "Donut nature", "Donut chocolat", "Beignet",
         "Boule de Berlin", "Glacé", "Carré confiture", "Frangipane nature",
         "Frangipane poire", "Maton", "Anglaise", "Cornet crème",
         "Muffin", "Cookie",

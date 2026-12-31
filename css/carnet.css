@@ -393,3 +393,112 @@ button.commande-produit.est-emballe {
     background: #dcfce7;
     border-color: #15803d;
 }
+
+/* Le contenu des colonnes peut rétrécir sans déborder du carnet. */
+.app, .sheet, .sheethead-gauche, .sheethead-actions, .lines, #page {
+    min-width: 0;
+}
+
+.sheethead-actions {
+    flex-wrap: wrap;
+}
+
+#page .commande-ligne {
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr) max-content;
+    align-items: start;
+    column-gap: clamp(10px, 2vw, 22px);
+}
+
+#page .commande-client, #page .commande-details {
+    min-width: 0;
+}
+
+#page .commande-details {
+    overflow-wrap: anywhere;
+}
+
+.commande-actions-emballage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    margin-top: 5px;
+}
+
+.commande-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 1px solid var(--bordure);
+    border-radius: 9px;
+    background: var(--ivoire);
+    color: var(--brun-doux);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.commande-action:hover {
+    background: var(--rose-clair);
+    border-color: var(--rose);
+    color: var(--bordeaux);
+}
+
+.commande-action:focus-visible {
+    outline: 2px solid var(--bordeaux);
+    outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+    #page .commande-ligne {
+        grid-template-columns: minmax(0, 145px) minmax(0, 1fr);
+        gap: 10px 14px;
+    }
+
+    #page .commande-ligne > .btn-modifier,
+    #page .commande-ligne > .actions-habituelle-jour {
+        grid-column: 2;
+        justify-self: end;
+    }
+
+    .sheethead {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    #page .commande-ligne {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 16px 3px;
+    }
+
+    #page .commande-details {
+        padding: 8px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--beige);
+    }
+
+    #page .commande-ligne > .btn-modifier,
+    #page .commande-ligne > .actions-habituelle-jour {
+        grid-column: 1;
+    }
+
+    .sheethead-actions .btn-lien {
+        padding: 8px 12px;
+        min-height: 38px;
+    }
+
+    .nav button {
+        min-width: 0;
+        padding: 9px 10px;
+    }
+}

@@ -1,5 +1,5 @@
 import { dateDepuisCle, obtenirCleDate } from "./store.js";
-import { nomPourDisponibilite, nomBaseVariante } from "./noms-variantes.js?v=saveurs2";
+import { nomPourDisponibilite, nomBaseVariante } from "./noms-variantes.js?v=beignet1";
 
 function correspondAuProduit(produit, nom) {
     return nomPourDisponibilite(produit) === nom || produit.nom.trim() === nom;

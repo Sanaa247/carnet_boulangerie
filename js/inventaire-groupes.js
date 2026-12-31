@@ -1,5 +1,5 @@
-import { catalogue } from "./catalogue.js?v=saveurs2";
-import { nomProduitListe } from "./produits-pain.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
+import { nomProduitListe } from "./produits-pain.js?v=beignet1";
 
 function categorieProduit(produit) {
     if (Object.hasOwn(catalogue, produit.categorie)) return produit.categorie;

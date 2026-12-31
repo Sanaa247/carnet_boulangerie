@@ -1,4 +1,4 @@
-import { grouperInventaire } from "./inventaire-groupes.js?v=saveurs2";
+import { grouperInventaire } from "./inventaire-groupes.js?v=beignet1";
 import { chargerEtat, formatDate, dateDepuisCle } from "./store.js";
 
 const inventaireDateEl = document.getElementById("inventaire-date");

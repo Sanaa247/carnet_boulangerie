@@ -1,5 +1,5 @@
-import { catalogue } from "./catalogue.js?v=saveurs2";
-import { libelleAncienneVariante } from "./noms-variantes.js?v=saveurs2";
+import { catalogue } from "./catalogue.js?v=beignet1";
+import { libelleAncienneVariante } from "./noms-variantes.js?v=beignet1";
 
 const saveursEclair = ["Vanille", "Chocolat", "Moka"];
 const fruits = ["Abricot", "Pomme", "Cerise"];
@@ -7,6 +7,7 @@ const anniversaires = new Set(catalogue["Gâteaux d’anniversaire"]);
 const sachets = new Set(["Sandwich", "Mini sandwich", "Brioche nature", "Brioche raisin", "Brioche choco"]);
 const saveurs = new Map([
     ["Éclair", saveursEclair], ["Mini éclair", saveursEclair],
+    ["Beignet", ["Crème", "Pomme", "Chocolat"]],
     ["Éclair géant", saveursEclair],
     ["Massepain alcool", ["Kirsch", "Cointreau", "Grand Marnier"]],
     ["Crumble", ["Pommes Tatin", "Poires", "Myrtille"]],
