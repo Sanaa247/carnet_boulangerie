@@ -1,4 +1,5 @@
-import { catalogue } from "./catalogue.js";
+import { catalogue } from "./catalogue.js?v=saveurs2";
+import { nomsPourGestion } from "./noms-variantes.js?v=saveurs2";
 import { chargerEtat, sauvegarderEtat, nomsJours, obtenirCleDate, dateDepuisCle, formatDate } from "./store.js";
 
 const el = id => document.getElementById(id);
@@ -27,7 +28,8 @@ function remplirProduits() {
     const recherche = el("recherche-produit").value.trim().toLocaleLowerCase("fr");
     choix.replaceChildren();
     for (const [categorie, produits] of Object.entries(catalogue)) {
-        const correspondants = produits.filter(nom => nom.toLocaleLowerCase("fr").includes(recherche));
+        const correspondants = [...new Set(produits.flatMap(nomsPourGestion))]
+            .filter(nom => nom.toLocaleLowerCase("fr").includes(recherche));
         if (!correspondants.length) continue;
         const groupe = document.createElement("fieldset");
         const titre = document.createElement("legend");

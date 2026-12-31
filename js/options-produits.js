@@ -1,5 +1,5 @@
-import { catalogue } from "./catalogue.js";
-import { libelleAncienneVariante } from "./noms-variantes.js";
+import { catalogue } from "./catalogue.js?v=saveurs2";
+import { libelleAncienneVariante } from "./noms-variantes.js?v=saveurs2";
 
 const saveursEclair = ["Vanille", "Chocolat", "Moka"];
 const fruits = ["Abricot", "Pomme", "Cerise"];
@@ -8,6 +8,8 @@ const sachets = new Set(["Sandwich", "Mini sandwich", "Brioche nature", "Brioche
 const saveurs = new Map([
     ["Éclair", saveursEclair], ["Mini éclair", saveursEclair],
     ["Éclair géant", saveursEclair],
+    ["Massepain alcool", ["Kirsch", "Cointreau", "Grand Marnier"]],
+    ["Crumble", ["Pommes Tatin", "Poires", "Myrtille"]],
     ["Gosette levée", fruits], ["Gosette feuilletée", fruits],
     ["Gâteau crème au beurre", ["Praliné", "Chocolat", "Moka", "Vanille"]],
     ["Glace", ["Vanille", "Chocolat", "Fraise", "Spéculoos", "Framboise", "Moka"]]

@@ -1,5 +1,5 @@
-import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js";
-import { optionsProduit, optionsManquantes } from "./options-produits.js";
+import { exigeDecoupe, nomProduitAffiche } from "./produits-pain.js?v=saveurs2";
+import { optionsProduit, optionsManquantes } from "./options-produits.js?v=saveurs2";
 import {
     chargerEtat,
     sauvegarderEtat,
@@ -38,8 +38,8 @@ const modalStatutValiderBtn = document.getElementById("modal-statut-valider");
 
 let produitEnCoursStatut = null;
 
-import { catalogue } from "./catalogue.js";
-import { disponibilite, verifierCommande, restantHabituelle, verifierHabituelle } from "./rules.js";
+import { catalogue } from "./catalogue.js?v=saveurs2";
+import { disponibilite, verifierCommande, restantHabituelle, verifierHabituelle } from "./rules.js?v=saveurs2";
 
 let categorieActuelle = null;
 

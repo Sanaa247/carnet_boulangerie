@@ -1,15 +1,17 @@
 export const catalogue = {
     "Pains": [
-        "Savoyard", "Vita", "Vita FA", "Épautre", "Forestier", "6 Céréales",
-        "10 Céréales", "Crunchy", "Maya", " Grand campagne", "Petit campagne",
-        "Grand viennois", "Petit viennois", "Grand Grand-Mère", "Petit Grand-Mère",
+        "Savoyard", "Vita", "Vita+ FA", "Épautre", "Forestier", "6 Céréales",
+        "10 Céréales", "Crunchy", "Maya", " Grand campagne", "Petit campagne", "Pavé",
+        "Complet", "Grand viennois", "Petit viennois", "Grand Grand-Mère", "Petit Grand-Mère",
         "Grand □ gris", "Grand □ blanc", "Grand ◯ gris", "Petit □ blanc", "Petit □ gris", "Petit ◯ gris",
-        "Petit ◯ blanc", "Meule", "Probody"
+        "Petit ◯ blanc", "Meule", "Probody", "10 Céréales 800g", "6 Céréales 800g", "Maya 800g",
+        "Épautre 800g", "Forestier 800g", "Complet 800g", "Vita+ 800g", "Vita+ FA 800g", 
+        "Grand □ gris sans sel", "Grand □ blanc sans sel"
     ],
 
     "Autres pains": [
         "Baguette blanche", "Baguette campagne", "Baguette céréales",
-        "Baguette rustique", "Baguette savoyarde", "Ficelle", "Demi-baguette",
+        "Baguette rustique", "Baguette savoyarde", "Ficelle", "Demi-baguette", "Baguette poivre sel",
         "Grand ciabatta", "Pain tresse", "Grand bania blanc", "Grand bania gris",
         "Grand bania sésame", "Demi-ficelle", "Couronne bl+graines", 
         "Couronne gr+graines","Couronne blanche", "Couronne grise", "Petite ciabatta",
@@ -23,7 +25,9 @@ export const catalogue = {
         "Petit figue", "Grand figue", "Petit noix raisins", "Grand noix raisins",
         "Petit noix", "Grand noix", "Grand brioché", "Petit brioché",
         "Petit crachoc", "Grand crachoc", "Petit craquelin",
-        "Grand craquelin", "Petit cramique petit", "Grand cramique"
+        "Grand craquelin", "Petit cramique petit", "Grand cramique",
+        "Petit toast blanc", "Grand toast blanc", "Petit toast gris", "Grand toast gris",
+        "Petit toast brioché", "Grand toast brioché"
     ],
     "Viennoiseries": [
         "Croissant", "Couque choco", "Chocolait", "Croissant amandes", "Couque raisin",
@@ -49,6 +53,7 @@ export const catalogue = {
         "Mini chou CP", "Mini chou CF", "Mini éclair"
     ],
     "Grands gâteaux": [
+        "4P galette", "6P galette", "8P galette", 
         "4P mousse 3choco", "4P mousse Alizée", "4P mousse ♡Bretagne", 
         "4P mousse framboise", "4P mousse choco passion", "4P mousse rubis", "4P mousse Gianduja",
         "6P mousse 3choco", "6P mousse Alizée", "6P mousse ♡Bretagne", 
@@ -63,9 +68,9 @@ export const catalogue = {
         "Treille 3fruits  N1","Flan N1", "Délice N1",
         "Royal N1", "Fraise N1", "Sablé breton N1","Frangipoire N1",
         "Brésilienne N1", "Massepain citron N1", "Citron meringué N1",
-        "Banane N1",
+        "Banane N1", "Moelleux chocolat", "Crumble",
         "Choco caramel N1", "Djote verte", "Djote mitoyenne", "Djote jaune", "Frangipoire N0",
-        "Massepain N0"
+        "Massepain citron N0"
     ],
     "Tartes N2": [
        "Croute abricot entier N2", "Croute claf. framboise N2", "Levée cerise N2","Levée pomme N2", 

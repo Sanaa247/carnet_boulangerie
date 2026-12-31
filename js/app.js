@@ -1,4 +1,4 @@
-import { afficherJour } from "./ui.js?v=emballage1";
+import { afficherJour } from "./ui.js?v=saveurs2";
 import { chargerEtat, sauvegarderEtat, dateDepuisCle, obtenirCleDate } from "./store.js?v=emballage1";
 
 const etat = chargerEtat();

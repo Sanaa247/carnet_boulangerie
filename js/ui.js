@@ -1,5 +1,5 @@
-import { nomProduitAffiche } from "./produits-pain.js";
-import { verifierCommande } from "./rules.js";
+import { nomProduitAffiche } from "./produits-pain.js?v=saveurs2";
+import { verifierCommande } from "./rules.js?v=saveurs2";
 import { cleEmballage, estEmballe, definirEmballage } from "./emballage.js?v=emballage1";
 import {
     chargerEtat,

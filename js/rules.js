@@ -1,5 +1,9 @@
 import { dateDepuisCle, obtenirCleDate } from "./store.js";
-import { nomPourDisponibilite } from "./noms-variantes.js";
+import { nomPourDisponibilite, nomBaseVariante } from "./noms-variantes.js?v=saveurs2";
+
+function correspondAuProduit(produit, nom) {
+    return nomPourDisponibilite(produit) === nom || produit.nom.trim() === nom;
+}
 
 // Une règle datée prime sur une règle hebdomadaire. À priorité égale,
 // la dernière règle enregistrée s'applique.
@@ -31,7 +35,7 @@ export function quantiteReservee(etat, nom, cleDate, exclusion = {}) {
         && !(exclusion.mode === "modifier-habituelle" && exclusion.idHabituelle !== undefined && c.idHabituelle === exclusion.idHabituelle)
     );
     return [...normales, ...habituelles].reduce((total, commande) =>
-        total + (commande.produits || []).filter(p => nomPourDisponibilite(p) === nom)
+        total + (commande.produits || []).filter(p => correspondAuProduit(p, nom))
             .reduce((somme, p) => somme + Number(p.quantite || 0), 0), 0);
 }
 
@@ -45,7 +49,7 @@ function occurrencesJour(debut, fin, jour) {
 
 export function quantiteSurPeriode(etat, nom, debut, fin, exclusion = {}) {
     const totalProduit = commande => (commande.produits || []).reduce(
-        (total, p) => total + (nomPourDisponibilite(p) === nom ? Number(p.quantite || 0) : 0), 0
+        (total, p) => total + (correspondAuProduit(p, nom) ? Number(p.quantite || 0) : 0), 0
     );
     let total = 0;
     for (const [cle, commandes] of Object.entries(etat.commandesParJour || {})) {
@@ -69,19 +73,23 @@ export function quantiteSurPeriode(etat, nom, debut, fin, exclusion = {}) {
 }
 
 export function disponibilite(etat, nom, cleDate, exclusion = {}) {
-    const regle = reglePourDate(etat, nom, cleDate);
+    const nomBase = nomBaseVariante(nom);
+    const regle = reglePourDate(etat, nom, cleDate)
+        || (nomBase !== nom ? reglePourDate(etat, nomBase, cleDate) : null);
+    const nomRegle = regle?.nom || nom;
     const surPeriode = regle?.type === "date" && regle.portee === "periode";
     const reserve = surPeriode
-        ? quantiteSurPeriode(etat, nom, regle.debut, regle.fin, exclusion)
-        : quantiteReservee(etat, nom, cleDate, exclusion);
+        ? quantiteSurPeriode(etat, nomRegle, regle.debut, regle.fin, exclusion)
+        : quantiteReservee(etat, nomRegle, cleDate, exclusion);
     const plafond = regle?.indisponible ? 0 : (regle?.maximum ?? null);
-    return { reserve, restant: plafond === null ? Infinity : Math.max(0, plafond - reserve), indisponible: Boolean(regle?.indisponible), surPeriode };
+    return { reserve, restant: plafond === null ? Infinity : Math.max(0, plafond - reserve), indisponible: Boolean(regle?.indisponible), surPeriode, nomRegle };
 }
 
 export function verifierCommande(etat, produits, cleDate, exclusion = {}) {
     const totaux = new Map();
     for (const produit of produits) {
-        const nom = nomPourDisponibilite(produit);
+        const variante = nomPourDisponibilite(produit);
+        const nom = disponibilite(etat, variante, cleDate, exclusion).nomRegle;
         totaux.set(nom, (totaux.get(nom) || 0) + produit.quantite);
     }
     for (const [nom, quantite] of totaux) {
