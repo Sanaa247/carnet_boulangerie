@@ -59,11 +59,14 @@ function bloc(type, donnees) {
 function icone(taille) {
     const pixels = Buffer.alloc((taille * 4 + 1) * taille);
     for (let y = 0; y < taille; y++) for (let x = 0; x < taille; x++) {
-        const u = (x / taille - .5) / .34, v = (y / taille - .5) / .22;
-        const pain = u * u + v * v < 1;
-        const entaille = pain && [-.48, 0, .48].some(a =>
-            Math.abs(u - a + v * .22) < .07 && v > -.65 && v < .12);
-        const couleur = entaille ? [139, 75, 38] : pain ? [239, 191, 122] : [91, 30, 45];
+        const px = (x / taille - .5) * 172, py = (y / taille - .5) * 172;
+        const angle = 38 * Math.PI / 180;
+        const u = px * Math.cos(angle) - py * Math.sin(angle);
+        const v = px * Math.sin(angle) + py * Math.cos(angle);
+        const pain = Math.abs(u) < 70 && (Math.max(0, Math.abs(u) - 48) / 22) ** 2 + (v / 15) ** 2 < 1;
+        const entaille = pain && [-42, -21, 0, 21, 42].some(a =>
+            v > -9 && v < 9 && Math.abs(u - a - v * .65) < 2.7);
+        const couleur = pain && !entaille ? [233, 184, 109] : [91, 30, 45];
         const i = y * (taille * 4 + 1) + 1 + x * 4;
         pixels.set([...couleur, 255], i);
     }

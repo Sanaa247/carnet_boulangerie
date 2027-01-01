@@ -1,12 +1,13 @@
 import { synchroniserEtat } from "./synchronisation.js";
 import { preparerBilan } from "./bilan-envoi.js";
 import { creerPdf, lignesBilan } from "./pdf-bilan.js";
-import { chargerEtat, sauvegarderEtat, obtenirCleDate, relireEtatLocal } from "./store.js";
+import { chargerEtat, sauvegarderEtat, obtenirCleDate, relireEtatLocal, remplacerEtatLocal } from "./store.js";
 import { archiverJour, commandesDuJour } from "./archives.js";
 import { preparerEtiquettes } from "./etiquettes.js";
 import { nomProduitAffiche } from "./produits-pain.js";
 import { imprimerDocument } from "./export-pdf.js";
 import { telechargerArchive } from "./export-json.js";
+import { fichierSauvegarde, telechargerFichier, noterExport, dernierExport, verifierSauvegarde, resumeSauvegarde } from "./sauvegarde.js";
 
 const params = new URLSearchParams(location.search);
 const dateEl = document.getElementById("date-rapport");
@@ -97,6 +98,18 @@ function rendre() {
             });
             choix.append(caseChoix, " Imprimer cette étiquette");
             etiquette.append(choix);
+            const imprimerUne = document.createElement("button");
+            imprimerUne.type = "button";
+            imprimerUne.className = "imprimer-une-etiquette";
+            imprimerUne.textContent = "Imprimer cette étiquette";
+            imprimerUne.addEventListener("click", event => {
+                event.stopPropagation();
+                selectionEtiquettes.clear();
+                selectionEtiquettes.set(e.cle, true);
+                actualiserSelection();
+                imprimerDocument();
+            });
+            etiquette.append(imprimerUne);
             element("h2", e.nom, etiquette);
             element("strong", `${e.numero}/${e.total}`, etiquette);
             if (e.payee) element("p", "Payée", etiquette).className = "etiquette-payee";
@@ -159,10 +172,16 @@ rendre();
 
 const statutSync = document.getElementById("statut-sync");
 const serveurDisponible = Boolean(document.querySelector('meta[name="carnet-serveur"]'));
+const boutonSynchroniser = document.getElementById("synchroniser");
+boutonSynchroniser.hidden = !serveurDisponible;
+document.getElementById("aide-synchronisation").textContent = serveurDisponible
+    ? "Le carnet peut transmettre une copie au serveur local."
+    : "Ce carnet fonctionne sur cet appareil sans serveur partagé. Utilisez la sauvegarde complète pour transférer les commandes.";
 const vueBilan = document.getElementById("vue-bilan");
 let urlPdf = null;
 
 async function synchroniserCourant() {
+    if (!serveurDisponible) return { etat: await relireEtatLocal(), ok: false };
     statutSync.textContent = "Synchronisation en cours…";
     const etat = await relireEtatLocal();
     const ok = await synchroniserEtat(etat);
@@ -213,14 +232,99 @@ document.getElementById("fermer-bilan").addEventListener("click", () => {
     if (urlPdf) URL.revokeObjectURL(urlPdf);
     urlPdf = null;
 });
-document.getElementById("json-complet").addEventListener("click", async () => {
-    const etat = await relireEtatLocal();
-    const url = URL.createObjectURL(new Blob([JSON.stringify(etat, null, 2)], { type: "application/json" }));
+function afficherDernierExport() {
+    const date = dernierExport();
+    document.getElementById("dernier-export").textContent = date
+        ? "Dernier export demandé sur cet appareil : " + date + ". Vérifiez que le fichier est conservé ailleurs."
+        : "Aucun export complet enregistré sur cet appareil.";
+}
+afficherDernierExport();
+
+async function exporterComplet() {
+    const fichier = fichierSauvegarde(await relireEtatLocal());
+    telechargerFichier(fichier);
+    noterExport();
+    afficherDernierExport();
+    message.textContent = "Téléchargement demandé. Conservez une copie sur un autre appareil.";
+}
+document.getElementById("json-complet").addEventListener("click", () =>
+    exporterComplet().catch(e => { message.textContent = e.message; }));
+
+const adresseSauvegarde = document.getElementById("adresse-sauvegarde");
+const aideEnvoi = document.getElementById("aide-envoi-sauvegarde");
+try { adresseSauvegarde.value = localStorage.getItem("carnet-adresse-sauvegarde") || ""; } catch {}
+adresseSauvegarde.addEventListener("change", () => {
+    try { localStorage.setItem("carnet-adresse-sauvegarde", adresseSauvegarde.value.trim()); } catch {}
+    aideEnvoi.replaceChildren();
+});
+function proposerCourriel() {
+    const adresse = adresseSauvegarde.value.trim();
+    if (!adresse || !adresseSauvegarde.checkValidity()) return;
     const lien = document.createElement("a");
-    lien.href = url;
-    lien.download = "sauvegarde-" + obtenirCleDate(new Date()) + ".json";
-    lien.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    lien.href = "mailto:" + encodeURIComponent(adresse) + "?subject=" +
+        encodeURIComponent("Sauvegarde du carnet") + "&body=" +
+        encodeURIComponent("Sauvegarde du carnet. Ajouter le fichier JSON téléchargé en pièce jointe.");
+    lien.textContent = "Ouvrir un e-mail à cette adresse";
+    aideEnvoi.replaceChildren(lien, " puis joindre le JSON téléchargé.");
+}
+document.getElementById("envoyer-sauvegarde").addEventListener("click", async () => {
+    try {
+        const fichier = fichierSauvegarde(await relireEtatLocal());
+        if (navigator.canShare?.({ files: [fichier] }) && navigator.share) {
+            await navigator.share({ files: [fichier], title: "Sauvegarde du carnet" });
+            noterExport();
+            afficherDernierExport();
+            proposerCourriel();
+            message.textContent = "Partage terminé. Vérifiez l’envoi dans votre messagerie.";
+        } else {
+            telechargerFichier(fichier);
+            noterExport();
+            afficherDernierExport();
+            proposerCourriel();
+            message.textContent = "Téléchargement demandé. Joignez le JSON à un e-mail depuis votre messagerie.";
+        }
+    } catch (e) {
+        message.textContent = e.name === "AbortError" ? "Partage annulé." : e.message;
+    }
+});
+
+const choixRestauration = document.getElementById("fichier-restauration");
+const apercuRestauration = document.getElementById("apercu-restauration");
+let restauration = null;
+function annulerRestauration() {
+    restauration = null;
+    apercuRestauration.hidden = true;
+    choixRestauration.value = "";
+}
+document.getElementById("choisir-restauration").addEventListener("click", () => choixRestauration.click());
+document.getElementById("annuler-restauration").addEventListener("click", annulerRestauration);
+choixRestauration.addEventListener("change", async () => {
+    const fichier = choixRestauration.files[0];
+    if (!fichier) return;
+    try {
+        const etat = verifierSauvegarde(JSON.parse(await fichier.text()));
+        const r = resumeSauvegarde(etat);
+        restauration = etat;
+        document.getElementById("resume-restauration").textContent =
+            r.commandes + " commandes sur " + r.jours + " journées, " + r.habituelles +
+            " habituelles et " + r.archives + " archives. La confirmation remplacera les données locales. " +
+            "Une copie de l’état actuel sera proposée au téléchargement avant le remplacement.";
+        apercuRestauration.hidden = false;
+    } catch (e) {
+        annulerRestauration();
+        message.textContent = "Restauration impossible : " + e.message;
+    }
+});
+document.getElementById("confirmer-restauration").addEventListener("click", async () => {
+    if (!restauration || !confirm("Remplacer les données locales par cette sauvegarde ?")) return;
+    try {
+        const copie = fichierSauvegarde(await relireEtatLocal());
+        telechargerFichier(new File([copie], "avant-restauration-" + copie.name, { type: copie.type }));
+        await remplacerEtatLocal(restauration);
+        annulerRestauration();
+        message.textContent = "Sauvegarde restaurée sur cet appareil.";
+        rendre();
+    } catch (e) { message.textContent = "Restauration impossible : " + e.message; }
 });
 
 document.getElementById("toutes-etiquettes").addEventListener("click", () => {

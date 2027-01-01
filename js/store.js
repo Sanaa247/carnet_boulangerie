@@ -212,3 +212,18 @@ export function lireContexteCaisse() {
 export function effacerContexteCaisse() {
     sessionStorage.removeItem(CLE_CONTEXTE_CAISSE);
 }
+
+// Remplacement explicite après validation et export préalable de l’état courant.
+export async function remplacerEtatLocal(etat) {
+    const brut = JSON.stringify(etat);
+    const precedent = brutMemoire;
+    const ok = await ecrireBrut(brut);
+    if (!ok) {
+        brutMemoire = precedent;
+        throw new Error("Le stockage local n’a pas pu être mis à jour.");
+    }
+    canal?.postMessage("modification");
+    window.dispatchEvent(new Event("carnet:modifie"));
+    const synchronise = await synchroniserEtat(etat);
+    return synchronise;
+}

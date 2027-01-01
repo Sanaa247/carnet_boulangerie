@@ -502,3 +502,6 @@ button.commande-produit.est-emballe {
         padding: 9px 10px;
     }
 }
+
+.identite-carnet { display: flex; align-items: center; gap: 12px; }
+.identite-carnet img { flex: 0 0 48px; }

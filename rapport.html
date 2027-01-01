@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="css/carnet.css?v=adaptation1">
     <link rel="stylesheet" href="css/sous-page.css?v=adaptation1">
     <link rel="stylesheet" href="css/rapports.css?v=selection3">
+    <link rel="icon" type="image/svg+xml" href="assets/baguette.svg">
+    <script type="module" src="js/rappel-sauvegarde.js"></script>
 </head>
 <body>
     <main class="sous-page rapport">
@@ -26,17 +28,52 @@
                     </select>
                 </label>
             </div>
-            <div class="actions-rapport">
-                <button id="archiver" type="button">Archiver cette journée</button>
-                <button id="toutes-etiquettes" type="button">Aperçu de toutes les étiquettes</button>
-                <button id="imprimer" class="primary" type="button">Imprimer / enregistrer en PDF</button>
-                <button id="email" type="button">Préparer un brouillon texte</button>
-                <button id="exporter" type="button">Télécharger l’archive JSON</button>
-            </div>
-            <div id="bilan-automatique" class="actions-rapport">
-                <button id="apercu-bilan" type="button">Aperçu du bilan à partir de cette date</button>
-                <button id="json-complet" type="button">JSON complet</button>
-                <button id="synchroniser" type="button">Synchroniser avec le serveur</button>
+            <div class="groupes-rapport">
+                <section class="groupe-rapport">
+                    <h3>Documents et impression</h3>
+                    <div class="actions-rapport">
+                        <button id="toutes-etiquettes" type="button">Aperçu de toutes les étiquettes</button>
+                        <button id="imprimer" class="primary" type="button">Imprimer / enregistrer en PDF</button>
+                        <button id="apercu-bilan" type="button">Aperçu du bilan à partir de cette date</button>
+                    </div>
+                </section>
+                <section class="groupe-rapport">
+                    <h3>Archives</h3>
+                    <div class="actions-rapport">
+                        <button id="archiver" type="button">Archiver cette journée</button>
+                        <button id="exporter" type="button">Télécharger le JSON de la journée</button>
+                    </div>
+                    <p>Pour consulter une archive, choisissez « Archive enregistrée » dans la source.</p>
+                </section>
+                <section class="groupe-rapport">
+                    <h3>Sauvegarde du carnet</h3>
+                    <div class="actions-rapport">
+                        <button id="json-complet" type="button">Télécharger la sauvegarde complète</button>
+                        <button id="envoyer-sauvegarde" type="button">Partager la sauvegarde par e-mail</button>
+                        <button id="choisir-restauration" type="button">Restaurer une sauvegarde</button>
+                        <input id="fichier-restauration" type="file" accept=".json,application/json" hidden>
+                    </div>
+                    <label>Adresse e-mail de sauvegarde
+                        <input id="adresse-sauvegarde" type="email" placeholder="adresse@exemple.be" autocomplete="email">
+                    </label>
+                    <p id="aide-envoi-sauvegarde"></p>
+                    <p id="dernier-export"></p>
+                    <div id="apercu-restauration" hidden>
+                        <p id="resume-restauration"></p>
+                        <div class="actions-rapport">
+                            <button id="confirmer-restauration" class="primary" type="button">Confirmer le remplacement</button>
+                            <button id="annuler-restauration" type="button">Annuler</button>
+                        </div>
+                    </div>
+                </section>
+                <section class="groupe-rapport">
+                    <h3>Envoi et synchronisation</h3>
+                    <div class="actions-rapport">
+                        <button id="email" type="button">Préparer un brouillon texte</button>
+                        <button id="synchroniser" type="button" hidden>Synchroniser avec le serveur</button>
+                    </div>
+                    <p id="aide-synchronisation"></p>
+                </section>
             </div>
             <div id="outils-selection" class="actions-rapport" hidden>
                 <button id="cocher-tout" type="button">Tout sélectionner</button>

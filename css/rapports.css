@@ -198,3 +198,22 @@
         box-shadow: none;
     }
 }
+
+.groupes-rapport {
+    display: grid;
+    gap: 14px;
+}
+.groupe-rapport {
+    padding: 14px 18px;
+    background: var(--ivoire);
+    border: 1px solid var(--beige);
+    border-radius: 14px;
+}
+.groupe-rapport h3 { margin: 0 0 10px; color: var(--bordeaux); }
+.groupe-rapport p { margin: 10px 0 0; }
+#apercu-restauration { margin-top: 12px; padding: 12px; border: 1px solid var(--bordure); }
+
+.imprimer-une-etiquette { margin: 0 0 10px; }
+@media print {
+    .imprimer-une-etiquette { display: none !important; }
+}

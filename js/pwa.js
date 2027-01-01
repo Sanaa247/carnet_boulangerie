@@ -21,7 +21,15 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
             if (navigator.onLine) registration.update().catch(() => {});
             registration.addEventListener("updatefound", () => {
                 const installation = registration.installing;
-                installation?.addEventListener("statechange", proposerMiseAJour);
+                installation?.addEventListener("statechange", () => {
+                    proposerMiseAJour();
+                    if (installation.state === "redundant" && navigator.serviceWorker.controller) {
+                        const message = document.createElement("p");
+                        message.setAttribute("role", "status");
+                        message.textContent = "La mise à jour n’a pas pu être préparée. La version actuelle reste disponible.";
+                        document.body.prepend(message);
+                    }
+                });
             });
             let controle = Boolean(navigator.serviceWorker.controller);
             navigator.serviceWorker.addEventListener("controllerchange", () => {

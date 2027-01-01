@@ -18,6 +18,31 @@ Sur une commande, **Répartir en emballages** permet d’ajouter des emballages 
 
 **Archives et PDF** permet de choisir une date, consulter une archive, imprimer ou enregistrer en PDF via la boîte d’impression du navigateur. Les archives conservent une copie des commandes habituelles de la journée.
 
+### Sauvegarde et restauration
+
+Dans **Archives et PDF → Sauvegarde du carnet**, téléchargez le JSON complet ou
+utilisez le partage de l’appareil pour le joindre à un e-mail. Si le partage de
+fichiers n’est pas disponible, téléchargez le JSON puis joignez-le manuellement.
+L’adresse saisie peut servir à ouvrir un brouillon. Vérifiez l’envoi dans votre
+messagerie. Le brouillon texte des commandes ne contient pas la sauvegarde.
+
+Pour récupérer le carnet, choisissez **Restaurer une sauvegarde**, sélectionnez
+le JSON complet et vérifiez le résumé. La confirmation remplace les données
+locales. Une copie de l’état précédent est proposée au téléchargement avant
+le remplacement. Si le serveur Node est actif, le carnet tente aussi de lui
+transmettre l’état restauré. Conservez plusieurs copies sur des appareils
+distincts. Le rappel quotidien indique le dernier export demandé, sans vérifier
+que le fichier a été envoyé ou conservé.
+
+L’iPad reste l’appareil principal. Les données de chaque navigateur sont
+indépendantes sur GitHub Pages. Pour passer sur l’ordinateur de secours,
+restaurez le dernier JSON complet. Les modifications postérieures à cet export
+ne figurent pas dans la copie.
+
+Les étiquettes peuvent être imprimées individuellement depuis leur aperçu.
+L’impression utilise la boîte du navigateur. La connexion à une imprimante
+d’étiquettes dédiée et les dimensions restent à adapter au modèle choisi.
+
 ## Courrier automatique
 
 Configurez un service compatible avec la commande sendmail sur la machine, puis lancez par exemple :
