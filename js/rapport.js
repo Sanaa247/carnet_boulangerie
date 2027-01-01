@@ -187,12 +187,11 @@ document.getElementById("imprimer").addEventListener("click", () => {
 function imprimerEtiquettes(etiquettes) {
     if (!etiquettes.length) return;
     try {
-        const largeur = Number(document.getElementById("largeur-etiquette").value);
-        const hauteur = Number(document.getElementById("hauteur-etiquette").value);
         const lignes = etiquettes.map(e => ({
             ...e, produits: e.produits.map(p => ({ ...p, nom: nomProduitAffiche(p), gout: null }))
         }));
-        const contenu = creerPdfEtiquettes(lignes, largeur, hauteur);
+        // Format de document standard, réglages d’impression laissés à l’appareil.
+        const contenu = creerPdfEtiquettes(lignes, 210, 297);
         if (appareilTactile()) partagerDocumentImpression(contenu, "etiquettes.pdf");
         else imprimerDocument();
     } catch (e) { message.textContent = e.message; }
@@ -300,7 +299,6 @@ document.getElementById("toutes-etiquettes").addEventListener("click", () => {
 });
 if (modeEtiquettes) {
     document.getElementById("outils-selection").hidden = false;
-    document.getElementById("options-impression-etiquettes").hidden = false;
     document.getElementById("cocher-tout").addEventListener("click", () => choisirToutes(true));
     document.getElementById("decocher-tout").addEventListener("click", () => choisirToutes(false));
     window.addEventListener("beforeprint", actualiserSelection);
