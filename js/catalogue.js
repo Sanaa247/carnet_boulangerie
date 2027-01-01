@@ -86,7 +86,7 @@ export const catalogue = {
         "Suisse", "Tortillon", "Donut nature", "Donut chocolat", "Beignet",
         "Boule de Berlin", "Glacé", "Carré confiture", "Frangipane nature",
         "Frangipane poire", "Maton", "Anglaise", "Cornet crème",
-        "Muffin", "Cookie",
+        "Muffin", "Cookie", "Carrotte cake",
         "Gosette levée", "Gosette feuilletée", "Éclair"
     ],
     "Gâteaux d’anniversaire": [
