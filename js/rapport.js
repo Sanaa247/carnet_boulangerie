@@ -1,6 +1,6 @@
 import { synchroniserEtat } from "./synchronisation.js";
 import { preparerBilan } from "./bilan-envoi.js";
-import { creerPdf, creerPdfEtiquettes, lignesBilan } from "./pdf-bilan.js";
+import { creerPdf, lignesBilan } from "./pdf-bilan.js";
 import { chargerEtat, sauvegarderEtat, obtenirCleDate, relireEtatLocal, remplacerEtatLocal } from "./store.js";
 import { archiverJour, commandesDuJour } from "./archives.js";
 import { preparerEtiquettes } from "./etiquettes.js";
@@ -16,7 +16,6 @@ const documentEl = document.getElementById("document");
 const message = document.getElementById("message");
 const modeEtiquettes = params.get("mode") === "etiquettes";
 const selectionEtiquettes = new Map();
-let etiquettesAffichees = [];
 let urlDocumentImpression = null;
 const imprimerBtn = document.getElementById("imprimer");
 
@@ -68,7 +67,6 @@ function donnees() {
 }
 
 function rendre() {
-    etiquettesAffichees = [];
     documentEl.replaceChildren();
     const data = donnees();
     if (!data) {
@@ -79,7 +77,6 @@ function rendre() {
     if (modeEtiquettes) {
         const normales = source.value === "live" ? chargerEtat().commandesParJour[data.date] || [] : [];
         const { etiquettes, aVerifier } = preparerEtiquettes(data, normales, params.get("commande"));
-        etiquettesAffichees = etiquettes;
         for (const p of aVerifier) element("p", `Répartition à vérifier pour ${p} : la commande a changé depuis sa création.`, documentEl).className = "avertissement-etiquettes";
         if (!etiquettes.length && !aVerifier.length) element("p", "Aucune étiquette pour cette date.", documentEl);
         for (const e of etiquettes) {
@@ -111,9 +108,17 @@ function rendre() {
                 selectionEtiquettes.clear();
                 selectionEtiquettes.set(e.cle, true);
                 actualiserSelection();
-                imprimerEtiquettes([e]);
+                imprimerDocument();
             });
-            etiquette.append(imprimerUne);
+            const apercu = document.createElement("button");
+            apercu.type = "button";
+            apercu.className = "imprimer-une-etiquette";
+            apercu.textContent = "Aperçu";
+            apercu.addEventListener("click", event => {
+                event.stopPropagation();
+                ouvrirApercuEtiquette(e);
+            });
+            etiquette.append(apercu, imprimerUne);
             element("h2", e.nom, etiquette);
             element("strong", `${e.numero}/${e.total}`, etiquette);
             if (e.payee) element("p", "Payée", etiquette).className = "etiquette-payee";
@@ -134,6 +139,30 @@ function rendre() {
         if (commande.commentaire) element("p", commande.commentaire, article);
     }
 }
+
+const dialogueEtiquette = document.getElementById("dialogue-etiquette");
+let cleApercuEtiquette = null;
+function ouvrirApercuEtiquette(e) {
+    cleApercuEtiquette = e.cle;
+    const contenu = document.getElementById("contenu-apercu-etiquette");
+    contenu.replaceChildren();
+    const etiquette = element("article", "", contenu);
+    etiquette.className = "etiquette";
+    element("h2", e.nom, etiquette);
+    element("strong", `${e.numero}/${e.total}`, etiquette);
+    if (e.payee) element("p", "Payée", etiquette).className = "etiquette-payee";
+    for (const p of e.produits) element("div", `${p.quantite} × ${nomProduitAffiche(p)}`, etiquette);
+    dialogueEtiquette.showModal();
+}
+document.getElementById("fermer-apercu-etiquette").addEventListener("click", () => dialogueEtiquette.close());
+document.getElementById("imprimer-apercu-etiquette").addEventListener("click", () => {
+    if (!cleApercuEtiquette) return;
+    selectionEtiquettes.clear();
+    selectionEtiquettes.set(cleApercuEtiquette, true);
+    actualiserSelection();
+    dialogueEtiquette.close();
+    imprimerDocument();
+});
 
 function changerDocument() {
     selectionEtiquettes.clear();
@@ -167,7 +196,7 @@ function partagerDocumentImpression(contenu, nom) {
 }
 
 document.getElementById("imprimer").addEventListener("click", () => {
-    if (modeEtiquettes) imprimerEtiquettes(etiquettesAffichees.filter(e => selectionEtiquettes.get(e.cle)));
+    if (modeEtiquettes) imprimerDocument();
     else if (appareilTactile()) {
         const data = donnees();
         if (!data) return;
@@ -183,19 +212,6 @@ document.getElementById("imprimer").addEventListener("click", () => {
         catch (e) { message.textContent = e.message; }
     } else imprimerDocument();
 });
-
-function imprimerEtiquettes(etiquettes) {
-    if (!etiquettes.length) return;
-    try {
-        const lignes = etiquettes.map(e => ({
-            ...e, produits: e.produits.map(p => ({ ...p, nom: nomProduitAffiche(p), gout: null }))
-        }));
-        // Format de document standard, réglages d’impression laissés à l’appareil.
-        const contenu = creerPdfEtiquettes(lignes, 210, 297);
-        if (appareilTactile()) partagerDocumentImpression(contenu, "etiquettes.pdf");
-        else imprimerDocument();
-    } catch (e) { message.textContent = e.message; }
-}
 
 function afficherDernierExport() {
     const date = dernierExport();
@@ -298,6 +314,16 @@ document.getElementById("toutes-etiquettes").addEventListener("click", () => {
     location.href = "rapport.html?" + parametres;
 });
 if (modeEtiquettes) {
+    document.body.classList.add("mode-etiquettes");
+    const vue = document.getElementById("vue-etiquettes");
+    vue.hidden = false;
+    const actions = document.getElementById("actions-apercu-etiquettes");
+    const selection = document.getElementById("outils-selection");
+    actions.append(selection, imprimerBtn);
+    const toutes = document.getElementById("toutes-les-etiquettes");
+    const paramsToutes = new URLSearchParams({ date: dateEl.value, mode: "etiquettes", source: source.value });
+    toutes.href = "rapport.html?" + paramsToutes;
+    toutes.hidden = !params.has("commande");
     document.getElementById("outils-selection").hidden = false;
     document.getElementById("cocher-tout").addEventListener("click", () => choisirToutes(true));
     document.getElementById("decocher-tout").addEventListener("click", () => choisirToutes(false));
@@ -317,3 +343,6 @@ window.addEventListener("focus", actualiserDocuments);
 dateEl.addEventListener("change", () => {
     if (!vueBilan.hidden) actualiserApercu();
 });
+
+// Afficher le document dès l’ouverture, après l’initialisation des commandes de la page.
+rendre();

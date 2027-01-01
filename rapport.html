@@ -95,7 +95,21 @@
             <p id="info-bilan" role="status"></p>
             <iframe id="pdf-bilan" title="Aperçu du bilan automatique"></iframe>
         </section>
+        <section id="vue-etiquettes" class="sous-page-contenu" hidden>
+            <h2>Aperçu des étiquettes</h2>
+            <p>Consulte les étiquettes avant de les imprimer.</p>
+            <div id="actions-apercu-etiquettes" class="actions-rapport"></div>
+            <a id="toutes-les-etiquettes" class="btn-lien">Voir toutes les étiquettes</a>
+        </section>
         <section id="document" class="sous-page-contenu document-rapport" aria-label="Document"></section>
+        <dialog id="dialogue-etiquette" aria-labelledby="titre-apercu-etiquette">
+            <h2 id="titre-apercu-etiquette">Aperçu de l’étiquette</h2>
+            <div id="contenu-apercu-etiquette"></div>
+            <div class="actions-rapport">
+                <button id="imprimer-apercu-etiquette" class="primary" type="button">Imprimer cette étiquette</button>
+                <button id="fermer-apercu-etiquette" type="button">Fermer</button>
+            </div>
+        </dialog>
         <p id="aucune-selection-impression">Aucune étiquette sélectionnée.</p>
     </main>
     <script type="module" src="js/rapport.js?v=selection3"></script>

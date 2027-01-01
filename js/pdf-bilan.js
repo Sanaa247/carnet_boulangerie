@@ -86,19 +86,15 @@ export function creerPdf(lignes) {
     const pages = [];
     for (let i = 0; i < lignesCoupees.length; i += 48) pages.push(lignesCoupees.slice(i, i + 48));
     if (!pages.length) pages.push([]);
-    return assemblerPdf(pages, { largeur: 595, hauteur: 842, marge: 40, taille: 11, interligne: 14 });
-}
-
-function assemblerPdf(pages, { largeur, hauteur, marge, taille, interligne }) {
     const objets = [];
     objets[1] = octets("<< /Type /Catalog /Pages 2 0 R >>");
     objets[2] = octets(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}] >>`);
     objets[3] = octets("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     pages.forEach((page, i) => {
         const numero = 4 + i * 2;
-        objets[numero] = octets(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${largeur} ${hauteur}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${numero + 1} 0 R >>`);
+        objets[numero] = octets(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${numero + 1} 0 R >>`);
         const contenu = concatener([
-            octets(`BT /F1 ${taille} Tf ${interligne} TL ${marge} ${hauteur - marge - taille} Td\n`),
+            octets("BT /F1 11 Tf 14 TL 40 800 Td\n"),
             ...page.map(l => octets("<" + hexadecimal(winAnsi(l)) + "> Tj T*\n")),
             octets("ET")
         ]);
@@ -117,28 +113,4 @@ function assemblerPdf(pages, { largeur, hauteur, marge, taille, interligne }) {
         + positions.slice(1).map(n => String(n).padStart(10, "0") + " 00000 n \n").join("")
         + `trailer\n<< /Size ${objets.length} /Root 1 0 R >>\nstartxref\n${positionCourante}\n%%EOF\n`));
     return concatener(morceaux);
-}
-
-// Une page aux dimensions choisies par étiquette.
-export function creerPdfEtiquettes(etiquettes, largeurMm = 100, hauteurMm = 60) {
-    if (!etiquettes.length || !Number.isFinite(largeurMm) || !Number.isFinite(hauteurMm)
-        || largeurMm < 30 || hauteurMm < 20 || largeurMm > 210 || hauteurMm > 297)
-        throw new Error("Choisis des dimensions d’étiquette valides en millimètres.");
-    const largeur = Math.round(largeurMm * 72 / 25.4);
-    const hauteur = Math.round(hauteurMm * 72 / 25.4);
-    const marge = 8;
-    const textes = etiquettes.map(e => [
-        e.nom, `Étiquette ${e.numero}/${e.total}`,
-        ...(e.payee ? ["Payée"] : []),
-        ...e.produits.map(p => `${p.quantite} × ${p.nom}${p.gout ? " · " + p.gout : ""}`)
-    ]);
-    let taille = 12;
-    let pages;
-    for (; taille >= 6; taille--) {
-        const colonnes = Math.max(4, Math.floor((largeur - 2 * marge) / (taille * .95)));
-        pages = textes.map(lignes => lignes.flatMap(l => couper(String(l), colonnes)));
-        if (pages.every(p => p.length * taille * 1.2 <= hauteur - 2 * marge)) break;
-    }
-    if (taille < 6) throw new Error("Le contenu dépasse les dimensions choisies. Agrandis l’étiquette.");
-    return assemblerPdf(pages, { largeur, hauteur, marge, taille, interligne: taille * 1.2 });
 }

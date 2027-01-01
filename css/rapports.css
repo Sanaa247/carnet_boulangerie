@@ -256,3 +256,25 @@
 @media print {
     #lien-impression-document { display: none !important; }
 }
+
+.mode-etiquettes .outils-rapport > h2,
+.mode-etiquettes .outils-rapport > .filtres-rapport,
+.mode-etiquettes .groupes-rapport { display: none; }
+.mode-etiquettes .outils-rapport { padding: 0; margin: 0; border: 0; }
+#actions-apercu-etiquettes { margin: 12px 0; }
+#actions-apercu-etiquettes .actions-rapport { flex: 1 1 100%; }
+#dialogue-etiquette {
+    width: min(460px, calc(100% - 24px));
+    max-height: 85vh;
+    overflow: auto;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    background: var(--ivoire);
+    color: var(--brun);
+    padding: 18px;
+}
+#dialogue-etiquette::backdrop { background: #0007; }
+#contenu-apercu-etiquette .etiquette { cursor: auto; }
+@media print {
+    #vue-etiquettes, #dialogue-etiquette { display: none !important; }
+}
