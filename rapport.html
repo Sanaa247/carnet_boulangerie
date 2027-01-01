@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/carnet.css?v=adaptation1">
     <link rel="stylesheet" href="css/sous-page.css?v=adaptation1">
-    <link rel="stylesheet" href="css/rapports.css?v=selection3">
+    <link rel="stylesheet" href="css/rapports.css?v=disposition4">
     <link rel="icon" type="image/svg+xml" href="assets/baguette.svg">
     <script type="module" src="js/rappel-sauvegarde.js"></script>
 </head>
@@ -79,6 +79,18 @@
                 <button id="cocher-tout" type="button">Tout sélectionner</button>
                 <button id="decocher-tout" type="button">Tout désélectionner</button>
                 <span id="nombre-selection" role="status"></span>
+            </div>
+            <div id="options-impression-etiquettes" hidden>
+                <h3>Format des étiquettes</h3>
+                <p>Dimensions provisoires à adapter aux étiquettes de ton imprimante.</p>
+                <div class="dimensions-etiquette">
+                    <label>Largeur (mm) <input id="largeur-etiquette" type="number" min="30" max="210" value="100"></label>
+                    <label>Hauteur (mm) <input id="hauteur-etiquette" type="number" min="20" max="297" value="60"></label>
+                </div>
+            </div>
+            <div id="lien-impression-document" hidden>
+                <p>Si le menu ne s’ouvre pas, ouvre le document puis utilise Partager → Imprimer.</p>
+                <a id="ouvrir-document-impression" class="btn-lien" target="_blank" rel="noopener">Ouvrir le document</a>
             </div>
             <p id="statut-sync" role="status"></p>
             <p id="message" role="status"></p>

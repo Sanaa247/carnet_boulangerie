@@ -11,27 +11,54 @@
     gap: 16px;
 }
 
-.filtres-rapport, .actions-rapport {
+.actions-rapport {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: center;
     gap: 10px;
 }
 
-.filtres-rapport label {
+.filtres-rapport {
     display: grid;
-    gap: 6px;
-    flex: 1 1 180px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
     min-width: 0;
+}
+
+.sous-page .filtres-rapport label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
     font-size: .9rem;
     font-weight: 600;
 }
 
-.filtres-rapport input, .filtres-rapport select {
+.sous-page .filtres-rapport input,
+.sous-page .filtres-rapport select {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
+    max-width: 100%;
+    margin: 0;
     padding: 10px 12px;
     font: inherit;
+}
+
+.sous-page .filtres-rapport input[type="date"] {
+    -webkit-min-logical-width: 0;
+    min-inline-size: 0;
+}
+
+@media (max-width: 560px) {
+    .filtres-rapport {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
 }
 
 .actions-rapport button {
@@ -216,4 +243,31 @@
 .imprimer-une-etiquette { margin: 0 0 10px; }
 @media print {
     .imprimer-une-etiquette { display: none !important; }
+}
+
+
+#adresse-sauvegarde {
+    width: min(100%, 360px);
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+}
+
+#options-impression-etiquettes {
+    padding: 14px 18px;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+}
+.dimensions-etiquette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 12px;
+}
+.dimensions-etiquette input { width: 100%; padding: 8px; }
+@media print {
+    #options-impression-etiquettes { display: none !important; }
+}
+
+@media print {
+    #lien-impression-document { display: none !important; }
 }

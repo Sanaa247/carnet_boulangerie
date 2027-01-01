@@ -1,6 +1,6 @@
 import { synchroniserEtat } from "./synchronisation.js";
 import { preparerBilan } from "./bilan-envoi.js";
-import { creerPdf, lignesBilan } from "./pdf-bilan.js";
+import { creerPdf, creerPdfEtiquettes, lignesBilan } from "./pdf-bilan.js";
 import { chargerEtat, sauvegarderEtat, obtenirCleDate, relireEtatLocal, remplacerEtatLocal } from "./store.js";
 import { archiverJour, commandesDuJour } from "./archives.js";
 import { preparerEtiquettes } from "./etiquettes.js";
@@ -16,6 +16,8 @@ const documentEl = document.getElementById("document");
 const message = document.getElementById("message");
 const modeEtiquettes = params.get("mode") === "etiquettes";
 const selectionEtiquettes = new Map();
+let etiquettesAffichees = [];
+let urlDocumentImpression = null;
 const imprimerBtn = document.getElementById("imprimer");
 
 function actualiserSelection() {
@@ -66,6 +68,7 @@ function donnees() {
 }
 
 function rendre() {
+    etiquettesAffichees = [];
     documentEl.replaceChildren();
     const data = donnees();
     if (!data) {
@@ -76,6 +79,7 @@ function rendre() {
     if (modeEtiquettes) {
         const normales = source.value === "live" ? chargerEtat().commandesParJour[data.date] || [] : [];
         const { etiquettes, aVerifier } = preparerEtiquettes(data, normales, params.get("commande"));
+        etiquettesAffichees = etiquettes;
         for (const p of aVerifier) element("p", `Répartition à vérifier pour ${p} : la commande a changé depuis sa création.`, documentEl).className = "avertissement-etiquettes";
         if (!etiquettes.length && !aVerifier.length) element("p", "Aucune étiquette pour cette date.", documentEl);
         for (const e of etiquettes) {
@@ -107,7 +111,7 @@ function rendre() {
                 selectionEtiquettes.clear();
                 selectionEtiquettes.set(e.cle, true);
                 actualiserSelection();
-                imprimerDocument();
+                imprimerEtiquettes([e]);
             });
             etiquette.append(imprimerUne);
             element("h2", e.nom, etiquette);
@@ -146,92 +150,54 @@ document.getElementById("archiver").addEventListener("click", () => {
     message.textContent = "Journée archivée. La source sélectionnée reste inchangée.";
     rendre();
 });
-document.getElementById("imprimer").addEventListener("click", imprimerDocument);
-document.getElementById("exporter").addEventListener("click", () => {
-    const data = donnees();
-    if (data) telechargerArchive(data);
-});
-document.getElementById("email").addEventListener("click", () => {
-    const data = donnees();
-    if (!data) return;
-    const destinataire = prompt("Adresse e-mail du destinataire");
-    if (!destinataire) return;
-    const texte = data.commandes.map(c => [
-        [c.nom, c.heure, c.annulee ? "Annulée" : ""].filter(Boolean).join(" · "),
-        ...c.produits.map(p => `${p.quantite} × ${nomProduitAffiche(p)}`)
-    ].join("\n")).join("\n\n");
-    location.href = `mailto:${encodeURIComponent(destinataire)}?subject=${encodeURIComponent("Commandes du " + data.date)}&body=${encodeURIComponent(texte)}`;
-    message.textContent = "Brouillon ouvert dans votre messagerie. Vérifiez-le avant l’envoi.";
-});
-if (modeEtiquettes) {
-    document.getElementById("archiver").hidden = true;
-    document.getElementById("email").hidden = true;
-    document.getElementById("exporter").hidden = true;
-}
-rendre();
-
-const statutSync = document.getElementById("statut-sync");
-const serveurDisponible = Boolean(document.querySelector('meta[name="carnet-serveur"]'));
-const boutonSynchroniser = document.getElementById("synchroniser");
-boutonSynchroniser.hidden = !serveurDisponible;
-document.getElementById("aide-synchronisation").textContent = serveurDisponible
-    ? "Le carnet peut transmettre une copie au serveur local."
-    : "Ce carnet fonctionne sur cet appareil sans serveur partagé. Utilisez la sauvegarde complète pour transférer les commandes.";
-const vueBilan = document.getElementById("vue-bilan");
-let urlPdf = null;
-
-async function synchroniserCourant() {
-    if (!serveurDisponible) return { etat: await relireEtatLocal(), ok: false };
-    statutSync.textContent = "Synchronisation en cours…";
-    const etat = await relireEtatLocal();
-    const ok = await synchroniserEtat(etat);
-    statutSync.textContent = ok
-        ? "Copie serveur mise à jour."
-        : serveurDisponible ? "Synchronisation échouée. Vérifiez le serveur."
-            : "Serveur du carnet non détecté. L’aperçu utilise les données du navigateur.";
-    return { etat, ok };
+const appareilTactile = () => navigator.maxTouchPoints > 0;
+function partagerDocumentImpression(contenu, nom) {
+    const fichier = new File([contenu], nom, { type: "application/pdf" });
+    if (urlDocumentImpression) URL.revokeObjectURL(urlDocumentImpression);
+    urlDocumentImpression = URL.createObjectURL(fichier);
+    const lien = document.getElementById("ouvrir-document-impression");
+    lien.href = urlDocumentImpression;
+    document.getElementById("lien-impression-document").hidden = false;
+    message.textContent = "Choisis Imprimer dans le menu de partage, ou ouvre le document.";
+    if (navigator.canShare?.({ files: [fichier] }) && navigator.share) {
+        navigator.share({ files: [fichier] }).catch(e => {
+            if (e.name !== "AbortError") message.textContent = "Ouvre le document pour l’imprimer.";
+        });
+    } else lien.scrollIntoView({ block: "nearest" });
 }
 
-document.getElementById("synchroniser").addEventListener("click", synchroniserCourant);
-let generationApercu = 0;
-async function actualiserApercu() {
-    const generation = ++generationApercu;
-    const { etat, ok } = await synchroniserCourant();
-    let reference = null;
-    let referenceDisponible = false;
-    if (ok) {
-        try {
-            const reponse = await fetch("/bilan-reference", { cache: "no-store" });
-            if (reponse.ok) {
-                reference = await reponse.json();
-                referenceDisponible = true;
-            }
-        } catch {}
-    }
-    const dateBilan = dateEl.value || obtenirCleDate(new Date());
-    const bilan = preparerBilan(etat, dateBilan, reference?.instantane || null,
-        reference?.habituelles || {}, reference?.envoyees || {});
-    if (generation !== generationApercu) return;
-    if (urlPdf) URL.revokeObjectURL(urlPdf);
-    urlPdf = URL.createObjectURL(new Blob([creerPdf(lignesBilan(bilan.sections))], { type: "application/pdf" }));
-    document.getElementById("pdf-bilan").src = urlPdf;
-    document.getElementById("telecharger-bilan").href = urlPdf;
-    document.getElementById("info-bilan").textContent = referenceDisponible
-        ? `Aperçu à partir du ${dateBilan}. L’envoi automatique utilise la date du jour.`
-        : "Aperçu local. La référence du dernier envoi est indisponible, les changements historiques peuvent manquer.";
-    vueBilan.hidden = false;
+document.getElementById("imprimer").addEventListener("click", () => {
+    if (modeEtiquettes) imprimerEtiquettes(etiquettesAffichees.filter(e => selectionEtiquettes.get(e.cle)));
+    else if (appareilTactile()) {
+        const data = donnees();
+        if (!data) return;
+        const lignes = ["Commandes du " + data.date, ""];
+        for (const c of data.commandes) {
+            lignes.push([c.nom, c.heure, c.annulee ? "Annulée" : "", c.paye ? "Payée" : ""].filter(Boolean).join(" · "));
+            if (c.telephone) lignes.push(c.telephone);
+            for (const p of c.produits) lignes.push(`${p.quantite} × ${nomProduitAffiche(p)}`);
+            if (c.commentaire) lignes.push(c.commentaire);
+            lignes.push("");
+        }
+        try { partagerDocumentImpression(creerPdf(lignes), "commandes-" + data.date + ".pdf"); }
+        catch (e) { message.textContent = e.message; }
+    } else imprimerDocument();
+});
+
+function imprimerEtiquettes(etiquettes) {
+    if (!etiquettes.length) return;
+    try {
+        const largeur = Number(document.getElementById("largeur-etiquette").value);
+        const hauteur = Number(document.getElementById("hauteur-etiquette").value);
+        const lignes = etiquettes.map(e => ({
+            ...e, produits: e.produits.map(p => ({ ...p, nom: nomProduitAffiche(p), gout: null }))
+        }));
+        const contenu = creerPdfEtiquettes(lignes, largeur, hauteur);
+        if (appareilTactile()) partagerDocumentImpression(contenu, "etiquettes.pdf");
+        else imprimerDocument();
+    } catch (e) { message.textContent = e.message; }
 }
-document.getElementById("apercu-bilan").addEventListener("click", async () => {
-    await actualiserApercu();
-    if (!vueBilan.hidden) vueBilan.scrollIntoView({ behavior: "smooth", block: "start" });
-});
-document.getElementById("fermer-bilan").addEventListener("click", () => {
-    generationApercu++;
-    vueBilan.hidden = true;
-    document.getElementById("pdf-bilan").removeAttribute("src");
-    if (urlPdf) URL.revokeObjectURL(urlPdf);
-    urlPdf = null;
-});
+
 function afficherDernierExport() {
     const date = dernierExport();
     document.getElementById("dernier-export").textContent = date
@@ -334,6 +300,7 @@ document.getElementById("toutes-etiquettes").addEventListener("click", () => {
 });
 if (modeEtiquettes) {
     document.getElementById("outils-selection").hidden = false;
+    document.getElementById("options-impression-etiquettes").hidden = false;
     document.getElementById("cocher-tout").addEventListener("click", () => choisirToutes(true));
     document.getElementById("decocher-tout").addEventListener("click", () => choisirToutes(false));
     window.addEventListener("beforeprint", actualiserSelection);
